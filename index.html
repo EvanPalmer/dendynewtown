@@ -197,6 +197,45 @@ function serviceName(film) {
   try { return new URL(film.watch).hostname.replace(/^(www|play)\./, "").split(".")[0]; } catch (e) { return ""; }
 }
 
+// ---------- Opening the film in its app ----------
+// A plain web link often stays in the browser, so on phones the button
+// uses a link that goes to the app itself:
+//  - Android: an "intent" link naming the app, which falls back to the web page if the app isn't installed.
+//  - iPhone: Netflix's own nflx:// link; the other services open through their web link in the same tab,
+//    which is how iOS hands a link to an installed app.
+const ANDROID_APPS = {
+  "netflix.com": "com.netflix.mediaclient",
+  "disneyplus.com": "com.disney.disneyplus",
+  "stan.com.au": "au.com.stan.and",
+  "binge.com.au": "au.com.streamotion.ares"
+};
+const IS_ANDROID = /Android/i.test(navigator.userAgent);
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+function appLink(watch) {
+  let url;
+  try { url = new URL(watch); } catch (e) { return { href: watch, newTab: true }; }
+  const host = url.hostname.replace(/^www\./, "");
+  if (IS_ANDROID) {
+    const key = Object.keys(ANDROID_APPS).find(d => host === d || host.endsWith("." + d));
+    if (key) {
+      return {
+        href: "intent://" + url.host + url.pathname + url.search +
+              "#Intent;scheme=https;package=" + ANDROID_APPS[key] +
+              ";S.browser_fallback_url=" + encodeURIComponent(watch) + ";end",
+        newTab: false
+      };
+    }
+    return { href: watch, newTab: false };
+  }
+  if (IS_IOS) {
+    if (host === "netflix.com") return { href: "nflx://www.netflix.com" + url.pathname, newTab: false };
+    return { href: watch, newTab: false };
+  }
+  return { href: watch, newTab: true };
+}
+
 // ---------- UI ----------
 
 const $ = id => document.getElementById(id);
@@ -215,7 +254,9 @@ function showFilm(i) {
   const film = films[index];
   const name = serviceName(film);
   if (film.watch) {
-    openBtn.href = film.watch;
+    const link = appLink(film.watch);
+    openBtn.href = link.href;
+    if (link.newTab) { openBtn.target = "_blank"; } else { openBtn.removeAttribute("target"); }
     openBtn.textContent = name ? "Open in " + name : "Open";
     openBtn.hidden = false;
   } else {
@@ -307,6 +348,9 @@ function togglePlay() {
     else if (e.key === " ") { e.preventDefault(); togglePlay(); }
   });
 })();
+
+// Pause the trailer when leaving for the streaming app.
+openBtn.addEventListener("click", () => { if (playerReady) player.pauseVideo(); });
 
 $("resumeBtn").addEventListener("click", () => {
   $("resume").hidden = true;
