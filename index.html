@@ -16,7 +16,7 @@
   :root {
     --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
     --safe-r: env(safe-area-inset-right, 0px);
-    --bg: #07070a; --ink: #f5f5f7; --mute: rgba(245,245,247,.62); --line: rgba(255,255,255,.1);
+    --bg: #000; --ink: #f5f5f7; --mute: rgba(245,245,247,.62); --line: rgba(255,255,255,.1);
     --accent: #ff4d3d;
     --ease: cubic-bezier(.2,.8,.2,1);
   }
@@ -146,22 +146,22 @@
   h1 em { font-style: normal; background: linear-gradient(90deg, #ff8a5c, #ff3d77); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { color: var(--mute); font-size: 15px; line-height: 1.45; margin: 0 0 26px; }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
   .tile {
-    position: relative; border-radius: 22px; padding: 16px 14px 14px; text-align: left; cursor: pointer;
+    position: relative; border-radius: 26px; cursor: pointer;
     background: rgba(255,255,255,.045); border: 1px solid var(--line);
     -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
-    display: flex; flex-direction: column; gap: 14px; min-height: 128px;
+    display: grid; place-items: center; aspect-ratio: 1; padding: 0;
     transition: transform .25s var(--ease), background .3s, border-color .3s, box-shadow .35s;
     animation: tileIn .5s var(--ease) backwards;
   }
   @keyframes tileIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
   .tile:active { transform: scale(.95); }
-  .tile .badge { filter: grayscale(1) brightness(.75); opacity: .55; transition: filter .35s, opacity .35s, transform .35s var(--ease); }
+  .tile .badge { filter: grayscale(1) brightness(.6); opacity: .45; transition: filter .35s, opacity .35s, transform .35s var(--ease); }
   .tile .name { font-weight: 700; font-size: 16px; letter-spacing: -.1px; opacity: .6; transition: opacity .3s; }
   .tile .meta { font-size: 12px; color: var(--mute); margin-top: 2px; font-weight: 500; }
   .tile .check {
-    position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%;
+    position: absolute; top: 9px; right: 9px; width: 22px; height: 22px; border-radius: 50%;
     border: 1.5px solid rgba(255,255,255,.28); display: grid; place-items: center;
     transition: background .25s, border-color .25s, transform .3s var(--ease);
   }
@@ -175,8 +175,16 @@
   .tile.on .name { opacity: 1; }
   .tile.on .check { background: var(--brand); border-color: transparent; transform: scale(1.05); }
   .tile.on .check svg { opacity: 1; transform: none; }
+  .tile .badge { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; }
+  .tile .badge svg { width: 46%; height: 46%; }
+  .tile { background: #111 !important; border-color: rgba(255,255,255,.08) !important; overflow: hidden; }
+  .tile.on { box-shadow: 0 0 0 2px var(--brand), 0 12px 34px -6px color-mix(in srgb, var(--brand) 75%, transparent) !important; }
+  .tile .check { z-index: 1; background: rgba(0,0,0,.35); }
+  .tile.on .badge { transform: none; }
+  .tile .badge .mono { font-size: clamp(28px, 9vw, 40px); }
+  .tile .badge .mono.small { font-size: clamp(18px, 5.6vw, 24px); }
   .tile .new {
-    position: absolute; top: 14px; right: 44px; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+    position: absolute; bottom: 9px; left: 50%; transform: translateX(-50%); font-size: 10px; font-weight: 800; letter-spacing: 1px;
     padding: 3px 7px; border-radius: 6px; background: var(--accent); color: #fff;
   }
   .tile.pop { animation: pop .38s var(--ease); }
@@ -192,15 +200,15 @@
   .badge .mono.small { font-size: 12px; letter-spacing: 0; font-weight: 800; text-transform: lowercase; }
 
   .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 26px; }
-  .chip { display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); font-weight: 600; font-size: 14px; animation: tileIn .5s var(--ease) backwards; }
-  .chip .badge { width: 30px; height: 30px; border-radius: 50%; }
-  .chip .badge .mono { font-size: 11px; }
-  .chip .badge .mono.small { font-size: 8px; }
+  .chip { display: block; animation: tileIn .5s var(--ease) backwards; }
+  .chip .badge { width: 56px; height: 56px; border-radius: 16px; }
+  .chip .badge .mono { font-size: 20px; }
+  .chip .badge .mono.small { font-size: 12px; }
 
   .dock {
     position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
     padding: 18px 22px calc(22px + var(--safe-b));
-    background: linear-gradient(to top, var(--bg) 55%, rgba(7,7,10,0));
+    background: linear-gradient(to top, var(--bg) 60%, rgba(0,0,0,0));
     display: flex; flex-direction: column; align-items: center; gap: 12px;
   }
   .count { font-size: 14px; color: var(--mute); font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -258,7 +266,6 @@
 
 <!-- Choose services (first launch, and from the gear) -->
 <section id="services" class="screen" hidden>
-  <div class="wall"></div><div class="veil"></div>
   <button class="close" id="closeServices" aria-label="Close" hidden><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="content">
     <div class="brandmark"><i></i>Trailers</div>
@@ -274,7 +281,6 @@
 
 <!-- Ready screen (later launches) -->
 <section id="ready" class="screen" hidden>
-  <div class="wall"></div><div class="veil"></div>
   <div class="content">
     <div class="brandmark"><i></i>Trailers</div>
     <h1>Ready when <em>you are.</em></h1>
@@ -531,7 +537,8 @@ function renderServices() {
     tile.innerHTML = `${badgeHTML(s.name)}
       <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
       ${newServices.includes(s.name) ? '<span class="new">NEW</span>' : ""}
-      <span><div class="name">${esc(s.name)}</div><div class="meta">${s.n} ${s.n === 1 ? "film" : "films"}</div></span>`;
+`;
+    tile.setAttribute("aria-label", s.name); tile.title = s.name;
     tile.addEventListener("click", () => {
       selected = isOn(s.name, selected) ? selected.filter(x => x.toLowerCase() !== s.name.toLowerCase()) : [...selected, s.name];
       tile.classList.toggle("on", isOn(s.name, selected));
@@ -599,7 +606,7 @@ function renderReady() {
   const on = services.filter(s => isOn(s.name, selected));
   const n = playable(allFilms, selected).length;
   $("readyLede").textContent = `${n} ${n === 1 ? "trailer" : "trailers"} from your ${on.length === 1 ? "service" : on.length + " services"}, shuffled.`;
-  $("chips").innerHTML = on.map((s, i) => `<span class="chip" style="animation-delay:${i * 50}ms">${badgeHTML(s.name)}${esc(s.name)}</span>`).join("");
+  $("chips").innerHTML = on.map((s, i) => `<span class="chip" title="${esc(s.name)}" style="animation-delay:${i * 50}ms">${badgeHTML(s.name)}</span>`).join("");
   $("readyStart").disabled = n === 0;
 }
 $("readyStart").addEventListener("click", () => { hideScreen($("ready")); startPlayback(); });
@@ -750,7 +757,6 @@ loadFilms().then(result => {
   const saved = store.get(KEYS.services);
   const known = store.get(KEYS.known) || [];
   selected = (saved || []).filter(s => services.some(x => x.name.toLowerCase() === s.toLowerCase()));
-  fillWalls();
   setTimeout(() => $("splash").classList.add("gone"), 350);
   if (!saved) { newServices = []; openServices(false); return; }
   newServices = services.map(s => s.name).filter(n => !known.some(k => k.toLowerCase() === n.toLowerCase()));
