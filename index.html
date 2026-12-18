@@ -146,7 +146,7 @@
   h1 em { font-style: normal; background: linear-gradient(90deg, #ff8a5c, #ff3d77); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .lede { color: var(--mute); font-size: 15px; line-height: 1.45; margin: 0 0 26px; }
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 28px; }
   .tile {
     position: relative; border-radius: 26px; cursor: pointer;
     background: rgba(255,255,255,.045); border: 1px solid var(--line);
@@ -157,7 +157,7 @@
   }
   @keyframes tileIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
   .tile:active { transform: scale(.95); }
-  .tile .badge { filter: grayscale(1) brightness(.6); opacity: .45; transition: filter .35s, opacity .35s, transform .35s var(--ease); }
+  .tile .badge { filter: none; opacity: 1; transition: filter .35s, opacity .35s, transform .35s var(--ease); }
   .tile .name { font-weight: 700; font-size: 16px; letter-spacing: -.1px; opacity: .6; transition: opacity .3s; }
   .tile .meta { font-size: 12px; color: var(--mute); margin-top: 2px; font-weight: 500; }
   .tile .check {
@@ -181,6 +181,10 @@
   .tile.on { box-shadow: 0 0 0 2px var(--brand), 0 12px 34px -6px color-mix(in srgb, var(--brand) 75%, transparent) !important; }
   .tile .check { z-index: 1; background: rgba(0,0,0,.35); }
   .tile.on .badge { transform: none; }
+  /* Switched off: a white logo on dark grey, clearly readable but quiet. */
+  .tile:not(.on) .badge { background: #1a1a1d !important; }
+  .tile:not(.on) .badge svg { fill: rgba(255,255,255,.72) !important; }
+  .tile:not(.on) .badge .mono { color: rgba(255,255,255,.72) !important; }
   .tile .badge .mono { font-size: clamp(28px, 9vw, 40px); }
   .tile .badge .mono.small { font-size: clamp(18px, 5.6vw, 24px); }
   .tile .new {
@@ -269,8 +273,7 @@
   <button class="close" id="closeServices" aria-label="Close" hidden><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="content">
     <div class="brandmark"><i></i>Trailers</div>
-    <h1>Which services <em>do you have?</em></h1>
-    <p class="lede">Tap the ones you subscribe to. You'll only see trailers for films you can actually watch.</p>
+    <h1>Pick <em>your services</em></h1>
     <div class="grid" id="grid"></div>
   </div>
   <div class="dock">
