@@ -250,12 +250,12 @@
   .allcard:active { transform: scale(.97); }
   .allcard .ic { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
   .allcard .ic svg { width: 22px; height: 22px; }
-  .allcard b { display: block; font-size: 18px; letter-spacing: -.2px; }
+  .allcard b { display: block; font-size: 19px; letter-spacing: -.2px; }
   .allcard small { font-size: 13px; opacity: .85; font-weight: 500; }
   .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
   .vcard {
-    position: relative; text-align: left; padding: 13px 14px 14px; border-radius: 18px; cursor: pointer;
-    background: #111114; border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 10px;
+    position: relative; text-align: left; padding: 12px; border-radius: 18px; cursor: pointer;
+    background: #111114; border: 1px solid rgba(255,255,255,.08); display: flex; align-items: center; gap: 12px;
     transition: transform .2s var(--ease), box-shadow .3s, border-color .3s, background .3s; animation: tileIn .45s var(--ease) backwards;
   }
   .vcard:active { transform: scale(.96); }
@@ -268,14 +268,11 @@
     box-shadow: 0 0 0 2px #ff4d6d, 0 14px 30px -10px rgba(224,36,94,.6); }
   .vcard.on .ic { background: linear-gradient(135deg, #ff6a3d, #e0245e); }
   .vcard.on .n { color: #fff; }
-  .sect { margin: 26px 0 12px; font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--mute); }
+  .sect { height: 1px; margin: 24px 0 18px; background: rgba(255,255,255,.08); }
   .river { margin: 0 -22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
-  .lane { overflow: hidden; }
-  .track { display: flex; gap: 10px; width: max-content; animation: marquee var(--dur, 60s) linear infinite; }
-  .lane.rev .track { animation-direction: reverse; }
-  .lane.hold .track { animation-play-state: paused; }
-  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .lane { overflow: hidden; touch-action: pan-y; cursor: grab; }
+  .track { display: flex; gap: 10px; width: max-content; will-change: transform; }
   .person {
     flex: none; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: #111114;
     font-size: 15px; font-weight: 600; color: rgba(245,245,247,.85); cursor: pointer; white-space: nowrap;
@@ -356,14 +353,12 @@
     <div class="brandmark"><i></i>Trailers</div>
     <h1>What's the <em>vibe?</em></h1>
     <button class="svcrow" id="vibeSvcs" aria-label="Change services"></button>
-    <button class="allcard" id="vibeAll"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span><b>Surprise me</b><small id="allSub"></small></span></button>
+    <button class="allcard" id="vibeAll"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span><b>Surprise me</b></span></button>
     <div class="vgrid" id="vgrid"></div>
-    <div class="sect">Or pick someone</div>
+    <div class="sect"></div>
     <div class="river" id="river"></div>
-    <div class="rivernote">Tap any names that catch your eye</div>
   </div>
   <div class="dock">
-    <div class="count" id="vibeCount"></div>
     <button class="cta" id="vibeGo"></button>
   </div>
 </section>
@@ -709,11 +704,56 @@ function vibeMatches(pool) {
   return pool.filter(f => tests.some(v => v.test(f)) || pickedPeople.some(p => hasPerson(f, p)));
 }
 
+// Each lane drifts on its own; drag it with a finger to scroll, flick to throw it, tap a name to pick it.
+let laneList = [], laneRAF = 0;
+function addLane(el, track, drift) {
+  const L = { el, track, drift, x: 0, v: drift, dragging: false, moved: 0, lastX: 0, lastT: 0 };
+  const half = () => track.scrollWidth / 2;
+  el.addEventListener("pointerdown", e => {
+    L.dragging = true; L.moved = 0; L.lastX = e.clientX; L.lastT = performance.now(); L.v = 0;
+    el.setPointerCapture && el.setPointerCapture(e.pointerId);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!L.dragging) return;
+    const now = performance.now(), dx = e.clientX - L.lastX, dt = Math.max(1, now - L.lastT);
+    L.x += dx; L.moved += Math.abs(dx); L.v = dx / dt * 1000; L.lastX = e.clientX; L.lastT = now;
+  });
+  const end = e => {
+    if (!L.dragging) return; L.dragging = false;
+    if (L.moved < 8 && e.type === "pointerup") {          // a tap, not a drag
+      const b = document.elementFromPoint(e.clientX, e.clientY);
+      const person = b && b.closest(".person"); if (person) togglePerson(person.dataset.name);
+    }
+  };
+  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
+  L.half = half;
+  laneList.push(L);
+}
+function startLanes() {
+  let t0 = performance.now();
+  const step = now => {
+    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now;
+    for (const L of laneList) {
+      if (!L.dragging) { L.v += (L.drift - L.v) * Math.min(1, dt * 1.6); L.x += L.v * dt; } // a flick eases back to the drift
+      const h = L.half(); if (h > 0) { L.x = ((L.x % h) + h) % h - h; }
+      L.track.style.transform = `translate3d(${L.x}px,0,0)`;
+    }
+    laneRAF = requestAnimationFrame(step);
+  };
+  laneRAF = requestAnimationFrame(step);
+}
+function stopLanes() { cancelAnimationFrame(laneRAF); laneList = []; }
+function togglePerson(name) {
+  pickedPeople = pickedPeople.includes(name) ? pickedPeople.filter(n => n !== name) : [...pickedPeople, name];
+  $("river").querySelectorAll(".person").forEach(x => { if (x.dataset.name === name) x.classList.toggle("on", pickedPeople.includes(name)); });
+  if (navigator.vibrate) navigator.vibrate(8);
+  updateVibeCount();
+}
+
 function renderVibe() {
   const pool = playable(allFilms, selected);
   const on = services.filter(s => isOn(s.name, selected));
-  $("vibeSvcs").innerHTML = on.map(s => badgeHTML(s.name)).join("") + '<span class="more">Change</span>';
-  $("allSub").textContent = `All ${pool.length} trailers, shuffled`;
+  $("vibeSvcs").innerHTML = on.map(s => badgeHTML(s.name)).join("");
   // Vibe cards (hidden when none of your films fit).
   const grid = $("vgrid"); grid.innerHTML = "";
   VIBES.forEach((v, i) => {
@@ -722,7 +762,7 @@ function renderVibe() {
     const card = document.createElement("button");
     card.className = "vcard" + (pickedVibes.includes(v.key) ? " on" : "");
     card.style.animationDelay = (60 + i * 40) + "ms";
-    card.innerHTML = `<span class="ic">${v.icon}</span><span class="n">${n}</span><span><b>${v.label}</b><small>${v.sub}</small></span>`;
+    card.innerHTML = `<span class="ic">${v.icon}</span><b>${v.label}</b>`;
     card.addEventListener("click", () => {
       pickedVibes = pickedVibes.includes(v.key) ? pickedVibes.filter(k => k !== v.key) : [...pickedVibes, v.key];
       card.classList.toggle("on", pickedVibes.includes(v.key));
@@ -737,39 +777,29 @@ function renderVibe() {
   const lanes = [[], [], [], []];
   ppl.sort((a, b) => b.n - a.n).forEach((p, i) => lanes[i % 4].push(p));
   const river = $("river"); river.innerHTML = "";
+  stopLanes();
   lanes.forEach((lane, li) => {
     if (!lane.length) return;
     const items = shuffle(lane);
     const el = document.createElement("div");
-    el.className = "lane" + (li % 2 ? " rev" : "");
+    el.className = "lane";
     const track = document.createElement("div");
     track.className = "track";
-    track.style.setProperty("--dur", Math.max(40, items.length * 5.5) * (1 + li * 0.12) + "s");
     const pill = p => `<button class="person${p.n > 1 ? " big" : ""}${p.dir ? " dir" : ""}${pickedPeople.includes(p.name) ? " on" : ""}" data-name="${esc(p.name)}">${esc(p.name)}</button>`;
     track.innerHTML = items.map(pill).join("") + items.map(pill).join(""); // twice, for a seamless loop
     el.appendChild(track);
-    // Hold the lane still while a finger is on it, so names are easy to tap.
-    el.addEventListener("pointerdown", () => el.classList.add("hold"));
-    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => el.addEventListener(ev, () => setTimeout(() => el.classList.remove("hold"), 600)));
     river.appendChild(el);
+    addLane(el, track, (li % 2 ? 1 : -1) * (14 + li * 3));
   });
-  river.onclick = e => {
-    const b = e.target.closest(".person"); if (!b) return;
-    const name = b.dataset.name;
-    pickedPeople = pickedPeople.includes(name) ? pickedPeople.filter(n => n !== name) : [...pickedPeople, name];
-    river.querySelectorAll(".person").forEach(x => { if (x.dataset.name === name) x.classList.toggle("on", pickedPeople.includes(name)); });
-    if (navigator.vibrate) navigator.vibrate(8);
-    updateVibeCount();
-  };
+  startLanes();
   updateVibeCount();
 }
 
 function updateVibeCount() {
   const n = vibeMatches(playable(allFilms, selected)).length, picked = pickedVibes.length + pickedPeople.length;
-  $("vibeCount").innerHTML = picked ? `<b>${n}</b> ${n === 1 ? "trailer" : "trailers"} match` : "Pick as many as you like";
   const go = $("vibeGo");
   go.disabled = n === 0;
-  go.innerHTML = !picked ? "Pick a vibe or a name" : n === 0 ? "Nothing matches yet"
+  go.innerHTML = !picked || n === 0 ? "Play"
     : `<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play ${n} ${n === 1 ? "trailer" : "trailers"}`;
 }
 
@@ -782,14 +812,14 @@ function openVibe(fromPlayer) {
 }
 
 function playList(list) {
-  hideScreen($("vibe"));
+  hideScreen($("vibe")); setTimeout(stopLanes, 500);
   films = shuffle(list); index = 0;
   if (!started) startPlayback(); else showFilm(0, 0);
 }
 $("vibeAll").addEventListener("click", () => { pickedVibes = []; pickedPeople = []; playList(playable(allFilms, selected)); });
 $("vibeGo").addEventListener("click", () => playList(vibeMatches(playable(allFilms, selected))));
 $("vibeSvcs").addEventListener("click", () => { $("vibe").hidden = true; openServices(vibeFromPlayer); });
-$("closeVibe").addEventListener("click", () => { hideScreen($("vibe")); if (playerReady) player.playVideo(); });
+$("closeVibe").addEventListener("click", () => { hideScreen($("vibe")); setTimeout(stopLanes, 500); if (playerReady) player.playVideo(); });
 
 // ---------- Playback ----------
 
