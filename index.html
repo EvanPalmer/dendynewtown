@@ -132,7 +132,7 @@
       linear-gradient(to bottom, rgba(7,7,10,.2), rgba(7,7,10,.92) 75%, var(--bg));
   }
   .content {
-    position: relative; z-index: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    position: relative; z-index: 1; flex: 1; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
     padding: calc(28px + var(--safe-t)) 22px calc(150px + var(--safe-b));
     max-width: 560px; width: 100%; margin: 0 auto;
   }
@@ -236,6 +236,69 @@
   }
   .close svg { width: 16px; height: 16px; }
 
+  /* ---------- Vibe screen ---------- */
+  .svcrow { display: flex; align-items: center; gap: 8px; margin: 2px 0 22px; padding: 0; background: none; border: 0; cursor: pointer; }
+  .svcrow .badge { width: 28px; height: 28px; border-radius: 8px; }
+  .svcrow .badge .mono { font-size: 11px; } .svcrow .badge .mono.small { font-size: 7px; }
+  .svcrow span.more { color: var(--mute); font-size: 13px; font-weight: 600; margin-left: 4px; }
+  .allcard {
+    width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; cursor: pointer; text-align: left;
+    background: linear-gradient(135deg, #ff6a3d, #e0245e); border: 0; color: #fff;
+    box-shadow: 0 14px 34px -12px rgba(224,36,94,.7), inset 0 1px 0 rgba(255,255,255,.25);
+    transition: transform .2s var(--ease); animation: tileIn .45s var(--ease) backwards;
+  }
+  .allcard:active { transform: scale(.97); }
+  .allcard .ic { width: 44px; height: 44px; border-radius: 14px; background: rgba(255,255,255,.2); display: grid; place-items: center; flex: none; }
+  .allcard .ic svg { width: 22px; height: 22px; }
+  .allcard b { display: block; font-size: 18px; letter-spacing: -.2px; }
+  .allcard small { font-size: 13px; opacity: .85; font-weight: 500; }
+  .vgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .vcard {
+    position: relative; text-align: left; padding: 13px 14px 14px; border-radius: 18px; cursor: pointer;
+    background: #111114; border: 1px solid rgba(255,255,255,.08); display: flex; flex-direction: column; gap: 10px;
+    transition: transform .2s var(--ease), box-shadow .3s, border-color .3s, background .3s; animation: tileIn .45s var(--ease) backwards;
+  }
+  .vcard:active { transform: scale(.96); }
+  .vcard .ic { flex: none; width: 32px; height: 32px; border-radius: 12px; background: #1d1d22; display: grid; place-items: center; transition: background .3s; }
+  .vcard .ic svg { width: 18px; height: 18px; }
+  .vcard b { font-size: 15px; line-height: 1.15; letter-spacing: -.2px; display: block; }
+  .vcard small { font-size: 12px; color: var(--mute); line-height: 1.25; display: block; margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .vcard .n { position: absolute; top: 14px; right: 14px; font-size: 12px !important; font-size: 12px; font-weight: 700; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .vcard.on { background: linear-gradient(160deg, rgba(255,77,109,.16), #111114 70%); border-color: transparent;
+    box-shadow: 0 0 0 2px #ff4d6d, 0 14px 30px -10px rgba(224,36,94,.6); }
+  .vcard.on .ic { background: linear-gradient(135deg, #ff6a3d, #e0245e); }
+  .vcard.on .n { color: #fff; }
+  .sect { margin: 26px 0 12px; font-size: 12px; font-weight: 800; letter-spacing: 2.5px; text-transform: uppercase; color: var(--mute); }
+  .river { margin: 0 -22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .lane { overflow: hidden; }
+  .track { display: flex; gap: 10px; width: max-content; animation: marquee var(--dur, 60s) linear infinite; }
+  .lane.rev .track { animation-direction: reverse; }
+  .lane.hold .track { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .person {
+    flex: none; padding: 10px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.1); background: #111114;
+    font-size: 15px; font-weight: 600; color: rgba(245,245,247,.85); cursor: pointer; white-space: nowrap;
+    transition: background .25s, color .25s, box-shadow .25s, transform .2s var(--ease);
+  }
+  .person.big { font-size: 17px; font-weight: 800; color: #fff; padding: 11px 18px; }
+  .person.dir { font-style: italic; }
+  .person.dir::before { content: "dir. "; font-style: normal; font-size: .72em; font-weight: 700; color: #ff7a8f; letter-spacing: .5px; }
+  .person.on { background: linear-gradient(135deg, #ff6a3d, #e0245e); color: #fff; border-color: transparent; box-shadow: 0 8px 22px -8px rgba(224,36,94,.8); }
+  .person.on.dir::before { color: rgba(255,255,255,.85); }
+  .person:active { transform: scale(.94); }
+  .rivernote { text-align: center; color: var(--mute); font-size: 12.5px; margin-top: 12px; }
+
+  /* ---------- Gear menu ---------- */
+  #menu { position: absolute; z-index: 6; top: calc(66px + var(--safe-t)); right: calc(14px + var(--safe-r)); min-width: 200px;
+    padding: 6px; border-radius: 18px; background: rgba(22,22,26,.82); border: 1px solid rgba(255,255,255,.12);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4); backdrop-filter: blur(20px) saturate(1.4);
+    box-shadow: 0 18px 40px rgba(0,0,0,.5); transform-origin: top right; animation: menuIn .22s var(--ease); }
+  @keyframes menuIn { from { opacity: 0; transform: scale(.9); } }
+  #menu button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; border: 0; background: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; text-align: left; }
+  #menu button:active { background: rgba(255,255,255,.08); }
+  #menu svg { width: 20px; height: 20px; }
+
   /* ---------- Splash ---------- */
   #splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; place-items: center; transition: opacity .5s ease; }
   #splash.gone { opacity: 0; pointer-events: none; }
@@ -264,6 +327,10 @@
   <button id="gear" aria-label="Choose services">
     <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
   </button>
+  <div id="menu" hidden>
+    <button id="menuVibe"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/></svg>Change vibe</button>
+    <button id="menuSvcs"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>Services</button>
+  </div>
   <div id="toast"></div>
   <div id="resume" hidden><button class="cta" style="width:auto;padding:0 34px" id="resumeBtn">Tap to play</button></div>
 </div>
@@ -282,17 +349,22 @@
   </div>
 </section>
 
-<!-- Ready screen (later launches) -->
-<section id="ready" class="screen" hidden>
+<!-- What's the vibe? (every start) -->
+<section id="vibe" class="screen" hidden>
+  <button class="close" id="closeVibe" aria-label="Close" hidden><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="content">
     <div class="brandmark"><i></i>Trailers</div>
-    <h1>Ready when <em>you are.</em></h1>
-    <p class="lede" id="readyLede"></p>
-    <div class="chips" id="chips"></div>
+    <h1>What's the <em>vibe?</em></h1>
+    <button class="svcrow" id="vibeSvcs" aria-label="Change services"></button>
+    <button class="allcard" id="vibeAll"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span><b>Surprise me</b><small id="allSub"></small></span></button>
+    <div class="vgrid" id="vgrid"></div>
+    <div class="sect">Or pick someone</div>
+    <div class="river" id="river"></div>
+    <div class="rivernote">Tap any names that catch your eye</div>
   </div>
   <div class="dock">
-    <button class="cta" id="readyStart"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Start watching</button>
-    <button class="link" id="readyEdit">Change services</button>
+    <div class="count" id="vibeCount"></div>
+    <button class="cta" id="vibeGo"></button>
   </div>
 </section>
 
@@ -315,10 +387,10 @@ const SHEET_CSV = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
 // Values in the Service column that mean "not on a streaming service". Films with only these are never shown.
 const NOT_STREAMING = /^(not streaming.*|buy only|rent.*|in cinemas?|cinemas? only|none|-)$/i;
 
-// Used only when the sheet can't be reached and nothing is saved yet: [title, services, trailer id, links].
-const FALLBACK = [["Hamnet","Netflix, Binge","xYcgQMxQwmk",{"Netflix":"https://www.netflix.com/title/83077856","Binge":"https://binge.com.au/en-AU/movie-detail/hamnet/ArticleId:czwhffy23c15w2qwcw3qupcyl/76rln5qmzdazr04m2dmxwo54sx"}],["Sentimental Value","Netflix","8y01MrbrVeI",{"Netflix":"https://www.netflix.com/title/82116736"}],["Rental Family","Disney+","n0pqP6ClcE8",{"Disney+":"https://www.disneyplus.com/browse/entity-48e47b8c-6acc-4522-b08f-ec3beefb5955"}],["Marty Supreme","Stan","s9gSuKaKcqM",{"Stan":"https://play.stan.com.au/programs/6522932"}],["Frankenstein","Netflix","8aulMPhE12g",{"Netflix":"https://www.netflix.com/title/81507921"}],["Bugonia","Netflix, Binge","bd_5HcTujfc",{"Netflix":"https://www.netflix.com/title/81967897","Binge":"https://binge.com.au/en-AU/movie-detail/bugonia/ArticleId:e1fzvu07cffgm0x46gbu26lp6/6vf4lnksbbkmvvl26vowb5rvgt"}],["Wake Up Dead Man: A Knives Out Mystery","Netflix","0hc8yz5-d5Y",{"Netflix":"https://www.netflix.com/title/81458424"}],["Zootopia 2","Disney+","kq_4X_lc2bo",{"Disney+":"https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185"}],["Song Sung Blue","Netflix, Binge","ZqU7iiHFCzw",{"Netflix":"https://www.netflix.com/title/82699474"}],["Toy Story 5","Disney+","c51ND9Hdbw0",{"Disney+":"https://www.disneyplus.com/browse/entity-c99203fc-eeff-4531-a35e-1f558bedce4f"}],["Nuremberg","Stan","TwDdiMqaOhc",{"Stan":"https://play.stan.com.au/programs/5722701"}],["Avatar: Fire and Ash","Disney+","nb_fFj_0rq8",{"Disney+":"https://www.disneyplus.com/browse/entity-3135b0cb-a002-438d-a9fd-60d86284c93f"}],["Predator: Badlands","Disney+","43R9l7EkJwE",{"Disney+":"https://www.disneyplus.com/browse/entity-da3aa9ca-01ff-4b8f-91e0-d622a01b954d"}],["Hoppers","Disney+","hJnAHzo4-KI",{"Disney+":"https://www.disneyplus.com/browse/entity-38ce207f-bd54-4e94-92b9-5854b5a409fe"}],["The History of Sound","Netflix, Binge","YfEYUoefwb8",{"Netflix":"https://www.netflix.com/title/82019022","Binge":"https://binge.com.au/en-AU/movie-detail/the-history-of-sound/ArticleId:brvy7sf9qdeb5btdnldwpgeus/h0qxbtfdxzzbvgnwa6tt0ycu8e"}],["Pillion","Stan","Gl8n5I-IIHU",{"Stan":"https://play.stan.com.au/programs/7207134"}],["Send Help","Disney+","R4wiXj9NmEE",{"Disney+":"https://www.disneyplus.com/browse/entity-d2bb248e-f448-442c-9063-3bf24723f278"}],["Is This Thing On?","Disney+","x4jx0Xgc_Pc",{"Disney+":"https://www.disneyplus.com/browse/entity-1e446703-7e1a-4771-a9c1-29522039eb54"}],["The Mandalorian and Grogu","Disney+","_pa1KLXuW0Y",{"Disney+":"https://www.disneyplus.com/browse/entity-d830ec57-499e-498c-b6b3-2b85a18a5f51"}],["Backrooms","Stan","rIH8Nkb2V_c",{"Stan":"https://play.stan.com.au/programs/8550328"}],["Wicked: For Good","Netflix, Binge","C61gKB-6TTw",{"Netflix":"https://www.netflix.com/title/83077841"}],["If I Had Legs I'd Kick You","Stan","ywFDoT7LBbQ",{"Stan":"https://play.stan.com.au/programs/6308972"}],["Jay Kelly","Netflix","qE3sOaJiAr4",{"Netflix":"https://www.netflix.com/title/81551446"}],["Father Mother Sister Brother","Netflix","wgPEvR702fk",{"Netflix":"https://www.netflix.com/title/82064544"}],["Ready or Not 2: Here I Come","Disney+","jczr0KCloXk",{"Disney+":"https://www.disneyplus.com/browse/entity-30e4c038-d7be-4e17-b19c-77aeed3fbd92"}],["The Devil Wears Prada 2","Disney+","Wf3lvCJEIYc",{"Disney+":"https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b"}],["The Moment","Netflix, Binge","Pxqhi7Sgvu8",{"Netflix":"https://www.netflix.com/title/82676952","Binge":"https://binge.com.au/en-AU/movie-detail/the-moment/ArticleId:btybcsmbanki51x1pua9vpaiz/3fdqs909r4ije3r7t4rohezcl9"}],["Jimpa","Binge","_Cq6KHwl2AQ",{"Binge":"https://binge.com.au/en-AU/movie-detail/jimpa/ArticleId:3evx5mnv4hi61v4pd4dm7e9m/0p2sikufvxb3ln271szcheml6v"}],["The SpongeBob Movie: Search for SquarePants","Stan","ShOdVPIFTBI",{"Stan":"https://play.stan.com.au/programs/6307922"}],["Five Nights at Freddy's 2","Netflix, Binge","dSDpoobO6yM",{"Netflix":"https://www.netflix.com/title/82018798","Binge":"https://binge.com.au/en-AU/movie-detail/five-nights-at-freddy-s-2/ArticleId:3ad4udrndtdb1wnig08qlgclp/ofyhk8l5bqh8baeuh3x0rrfwhb"}],["The Death of Robin Hood","Stan","tlSDDuWxO_0",{"Stan":"https://play.stan.com.au/programs/7340535"}],["The Dog Stars","Disney+","-xSxaE1ClEE",{"Disney+":"https://www.disneyplus.com/browse/entity-16ad5664-1735-45d6-bbd4-b5bfb333fa57"}],["Michael","Netflix, Binge","mbtgEE6rkxw",{"Netflix":"https://www.netflix.com/title/81948248","Binge":"https://binge.com.au/en-AU/movie-detail/michael-2026/ArticleId:195uirpyt4moa1w99eqop7k3k/flyxpdgqds4wm67eu5g9onybk9"}],["The Super Mario Galaxy Movie","Netflix","FdL2GorGdKc",{"Netflix":"https://www.netflix.com/title/82647444"}],["Ella McCay","Disney+","hJYPGhJDjaU",{"Disney+":"https://www.disneyplus.com/browse/entity-c2322ea3-5d8f-405c-a692-4690b03a64fe"}],["We Bury the Dead","Netflix","iE-W-wEJJqw",{"Netflix":"https://www.netflix.com/title/82052826"}],["Saipan","Binge","xtau1ro7unE",{"Binge":"https://binge.com.au/en-AU/movie-detail/saipan/ArticleId:dl4jethnfh5kfdohu794pu1mx/107ajoh113e6fupo0aai6uv2w0"}],["It's Never Over, Jeff Buckley","Netflix, Binge","DRrcgLRX8Qc",{"Netflix":"https://www.netflix.com/title/82699316","Binge":"https://binge.com.au/en-AU/movie-detail/it-s-never-over-jeff-buckley/ArticleId:2sflii0iu82xtr1ljgof9kisj/xt7b86hw82gs2lyrg78c7zk0rm"}],["Nirvanna the Band the Show the Movie","Netflix","y2K9ccMREOI",{"Netflix":"https://www.netflix.com/title/83030140"}],["Oasis: Don't Look Back in Anger","Disney+","X9sIYLtgc_s",{"Disney+":"https://www.disneyplus.com/browse/entity-09aa241f-b771-4323-a7ac-e2dae4f3782e"}],["Possible Love","Netflix","zd3qXH9qN70",{"Netflix":"https://www.netflix.com/title/82106490"}],["Obsession","HBO Max","WY61cz9Bn4Q",{"HBO Max":"https://www.hbomax.com/au/en/movie/a086708a-2124-42c6-8941-c0f7fd95a353"}],["The Odyssey","Buy only","Mzw2ttJD2qQ",{}],["Project Hail Mary","Prime Video","5VYsnngkS_U",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.414eb1af-ee27-476c-bc46-bedd48595f59"}],["You Can See Everything","Not streaming yet","GGJSRFWALTI",{}],["La bola negra","Not streaming yet","IRHtqjHYPew",{}],["The Invite","Paramount+","OJ19I9q_hOQ",{"Paramount+":"https://www.paramountplus.com/movies/invite/ALVE01M49MSGNJE7Q96ET3EX9085BV"}],["The Drama","HBO Max","6zmKcUa4Xxk",{"HBO Max":"https://www.hbomax.com/au/en/movie/fad09d13-9973-4de6-9387-8698ba6ef4cf"}],["No Other Choice","MUBI","SK_DEabMNVg",{"MUBI":"https://mubi.com/films/no-other-choice"}],["Teenage Sex and Death at Camp Miasma","Not streaming yet","dimCiC_hdoA",{}],["Primetime","Not streaming yet","5fHXyqQOKL8",{}],["28 Years Later: The Bone Temple","Prime Video","rl_DJZCyEH4",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71154e3a-a364-4edd-8f5d-1b9d725e9a61"}],["Wild Horse Nine","Not streaming yet","Haw_sznA5aQ",{}],["I See Buildings Fall Like Lightning","Not streaming yet","sk7NF_LWhLs",{}],["Man on the Run","Prime Video","weyWG_ZbxOQ",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71d33cb5-86bc-44b6-9980-f7cf14a200b7"}],["Pulp: What Do You Do for an Encore?","MUBI","BPIyAvBd6a4",{"MUBI":"https://mubi.com/films/pulp-what-do-you-do-for-an-encore"}]];
+// Used only when the sheet can't be reached and nothing is saved yet.
+const FALLBACK = [{"t":"Hamnet","s":"Netflix, Binge","y":"xYcgQMxQwmk","l":{"Netflix":"https://www.netflix.com/title/83077856","Binge":"https://binge.com.au/en-AU/movie-detail/hamnet/ArticleId:czwhffy23c15w2qwcw3qupcyl/76rln5qmzdazr04m2dmxwo54sx"},"i":"7.8","r":"86%","d":"Chloé Zhao","c":"Jessie Buckley, Paul Mescal, Jacobi Jupe","v":"","a":"Oscar winner (Best Actress), 8 Oscar noms; 11 BAFTA noms; 6 Golden Globe noms"},{"t":"Sentimental Value","s":"Netflix","y":"8y01MrbrVeI","l":{"Netflix":"https://www.netflix.com/title/82116736"},"i":"7.7","r":"95%","d":"Joachim Trier","c":"Renate Reinsve, Stellan Skarsgård, Inga Ibsdotter Lilleaas","v":"","a":"Oscar winner (International Feature), 9 Oscar noms; 8 BAFTA noms; Golden Globe noms; Cannes Grand Prix"},{"t":"Rental Family","s":"Disney+","y":"n0pqP6ClcE8","l":{"Disney+":"https://www.disneyplus.com/browse/entity-48e47b8c-6acc-4522-b08f-ec3beefb5955"},"i":"7.5","r":"87%","d":"Hikari","c":"Brendan Fraser, Takehiro Hira, Mari Yamamoto","v":"Easy watch","a":""},{"t":"Marty Supreme","s":"Stan","y":"s9gSuKaKcqM","l":{"Stan":"https://play.stan.com.au/programs/6522932"},"i":"7.5","r":"93%","d":"Josh Safdie","c":"Timothée Chalamet, Gwyneth Paltrow, Odessa A'zion","v":"","a":"9 Oscar noms; 11 BAFTA noms; 3 Golden Globe noms"},{"t":"Frankenstein","s":"Netflix","y":"8aulMPhE12g","l":{"Netflix":"https://www.netflix.com/title/81507921"},"i":"7.4","r":"85%","d":"Guillermo del Toro","c":"Oscar Isaac, Jacob Elordi, Mia Goth","v":"Edge of your seat","a":"3 Oscar wins, 9 Oscar noms; 8 BAFTA noms; 5 Golden Globe noms"},{"t":"Bugonia","s":"Netflix, Binge","y":"bd_5HcTujfc","l":{"Netflix":"https://www.netflix.com/title/81967897","Binge":"https://binge.com.au/en-AU/movie-detail/bugonia/ArticleId:e1fzvu07cffgm0x46gbu26lp6/6vf4lnksbbkmvvl26vowb5rvgt"},"i":"7.4","r":"87%","d":"Yorgos Lanthimos","c":"Emma Stone, Jesse Plemons, Aidan Delbis","v":"Edge of your seat","a":"4 Oscar noms; 5 BAFTA noms; 3 Golden Globe noms"},{"t":"Wake Up Dead Man: A Knives Out Mystery","s":"Netflix","y":"0hc8yz5-d5Y","l":{"Netflix":"https://www.netflix.com/title/81458424"},"i":"7.3","r":"92%","d":"Rian Johnson","c":"Daniel Craig, Josh O'Connor, Glenn Close","v":"Easy watch","a":""},{"t":"Zootopia 2","s":"Disney+","y":"kq_4X_lc2bo","l":{"Disney+":"https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185"},"i":"7.3","r":"92%","d":"Jared Bush, Byron Howard","c":"Ginnifer Goodwin, Jason Bateman, Ke Huy Quan","v":"Easy watch","a":"Oscar nom (Animated Feature); 2 BAFTA noms; 2 Golden Globe noms"},{"t":"Song Sung Blue","s":"Netflix, Binge","y":"ZqU7iiHFCzw","l":{"Netflix":"https://www.netflix.com/title/82699474"},"i":"7.3","r":"77%","d":"Craig Brewer","c":"Hugh Jackman, Kate Hudson, Michael Imperioli","v":"Easy watch, Something real","a":"Oscar nom (Best Actress, Kate Hudson); BAFTA nom; Golden Globe nom"},{"t":"Toy Story 5","s":"Disney+","y":"c51ND9Hdbw0","l":{"Disney+":"https://www.disneyplus.com/browse/entity-c99203fc-eeff-4531-a35e-1f558bedce4f"},"i":"7.3","r":"93%","d":"Andrew Stanton","c":"Tom Hanks, Tim Allen, Joan Cusack","v":"Easy watch","a":"3 Golden Globe noms"},{"t":"Nuremberg","s":"Stan","y":"TwDdiMqaOhc","l":{"Stan":"https://play.stan.com.au/programs/5722701"},"i":"7.3","r":"72%","d":"James Vanderbilt","c":"Russell Crowe, Rami Malek, Leo Woodall","v":"Something real","a":""},{"t":"Avatar: Fire and Ash","s":"Disney+","y":"nb_fFj_0rq8","l":{"Disney+":"https://www.disneyplus.com/browse/entity-3135b0cb-a002-438d-a9fd-60d86284c93f"},"i":"7.2","r":"66%","d":"James Cameron","c":"Sam Worthington, Zoe Saldaña, Sigourney Weaver","v":"","a":"Oscar winner (Visual Effects), 2 Oscar noms; BAFTA nom; 2 Golden Globe noms"},{"t":"Predator: Badlands","s":"Disney+","y":"43R9l7EkJwE","l":{"Disney+":"https://www.disneyplus.com/browse/entity-da3aa9ca-01ff-4b8f-91e0-d622a01b954d"},"i":"7.2","r":"86%","d":"Dan Trachtenberg","c":"Elle Fanning, Dimitrius Schuster-Koloamatangi","v":"Edge of your seat","a":""},{"t":"Hoppers","s":"Disney+","y":"hJnAHzo4-KI","l":{"Disney+":"https://www.disneyplus.com/browse/entity-38ce207f-bd54-4e94-92b9-5854b5a409fe"},"i":"7.2","r":"94%","d":"Daniel Chong","c":"Piper Curda, Bobby Moynihan, Jon Hamm","v":"Easy watch","a":""},{"t":"The History of Sound","s":"Netflix, Binge","y":"YfEYUoefwb8","l":{"Netflix":"https://www.netflix.com/title/82019022","Binge":"https://binge.com.au/en-AU/movie-detail/the-history-of-sound/ArticleId:brvy7sf9qdeb5btdnldwpgeus/h0qxbtfdxzzbvgnwa6tt0ycu8e"},"i":"6.9","r":"68%","d":"Oliver Hermanus","c":"Paul Mescal, Josh O'Connor, Chris Cooper","v":"","a":""},{"t":"Pillion","s":"Stan","y":"Gl8n5I-IIHU","l":{"Stan":"https://play.stan.com.au/programs/7207134"},"i":"6.9","r":"99%","d":"Harry Lighton","c":"Harry Melling, Alexander Skarsgård, Douglas Hodge","v":"Hidden gem","a":"3 BAFTA noms; Cannes Un Certain Regard Best Screenplay"},{"t":"Send Help","s":"Disney+","y":"R4wiXj9NmEE","l":{"Disney+":"https://www.disneyplus.com/browse/entity-d2bb248e-f448-442c-9063-3bf24723f278"},"i":"6.7","r":"92%","d":"Sam Raimi","c":"Rachel McAdams, Dylan O'Brien, Edyll Ismail","v":"Edge of your seat","a":""},{"t":"Is This Thing On?","s":"Disney+","y":"x4jx0Xgc_Pc","l":{"Disney+":"https://www.disneyplus.com/browse/entity-1e446703-7e1a-4771-a9c1-29522039eb54"},"i":"6.7","r":"87%","d":"Bradley Cooper","c":"Will Arnett, Laura Dern, Andra Day","v":"Easy watch","a":""},{"t":"The Mandalorian and Grogu","s":"Disney+","y":"_pa1KLXuW0Y","l":{"Disney+":"https://www.disneyplus.com/browse/entity-d830ec57-499e-498c-b6b3-2b85a18a5f51"},"i":"6.7","r":"61%","d":"Jon Favreau","c":"Pedro Pascal, Jeremy Allen White","v":"Easy watch","a":""},{"t":"Backrooms","s":"Stan","y":"rIH8Nkb2V_c","l":{"Stan":"https://play.stan.com.au/programs/8550328"},"i":"6.7","r":"86%","d":"Kane Parsons","c":"Chiwetel Ejiofor, Renate Reinsve, Mark Duplass","v":"Edge of your seat","a":"Golden Globe nom (Box Office Achievement)"},{"t":"Wicked: For Good","s":"Netflix, Binge","y":"C61gKB-6TTw","l":{"Netflix":"https://www.netflix.com/title/83077841"},"i":"6.6","r":"66%","d":"Jon M. Chu","c":"Cynthia Erivo, Ariana Grande, Jonathan Bailey","v":"Easy watch","a":"2 BAFTA noms; 5 Golden Globe noms"},{"t":"If I Had Legs I'd Kick You","s":"Stan","y":"ywFDoT7LBbQ","l":{"Stan":"https://play.stan.com.au/programs/6308972"},"i":"6.6","r":"92%","d":"Mary Bronstein","c":"Rose Byrne, Conan O'Brien, Danielle Macdonald","v":"","a":"Oscar nom (Best Actress, Rose Byrne); BAFTA nom; Golden Globe nom"},{"t":"Jay Kelly","s":"Netflix","y":"qE3sOaJiAr4","l":{"Netflix":"https://www.netflix.com/title/81551446"},"i":"6.5","r":"75%","d":"Noah Baumbach","c":"George Clooney, Adam Sandler, Laura Dern","v":"Easy watch","a":"2 Golden Globe noms"},{"t":"Father Mother Sister Brother","s":"Netflix","y":"wgPEvR702fk","l":{"Netflix":"https://www.netflix.com/title/82064544"},"i":"6.5","r":"82%","d":"Jim Jarmusch","c":"Tom Waits, Adam Driver, Mayim Bialik","v":"","a":"Venice Golden Lion"},{"t":"Ready or Not 2: Here I Come","s":"Disney+","y":"jczr0KCloXk","l":{"Disney+":"https://www.disneyplus.com/browse/entity-30e4c038-d7be-4e17-b19c-77aeed3fbd92"},"i":"6.5","r":"75%","d":"Matt Bettinelli-Olpin, Tyler Gillett","c":"Samara Weaving, Kathryn Newton, Sarah Michelle Gellar","v":"Edge of your seat","a":""},{"t":"The Devil Wears Prada 2","s":"Disney+","y":"Wf3lvCJEIYc","l":{"Disney+":"https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b"},"i":"6.3","r":"78%","d":"David Frankel","c":"Meryl Streep, Anne Hathaway, Emily Blunt","v":"Easy watch","a":""},{"t":"The Moment","s":"Netflix, Binge","y":"Pxqhi7Sgvu8","l":{"Netflix":"https://www.netflix.com/title/82676952","Binge":"https://binge.com.au/en-AU/movie-detail/the-moment/ArticleId:btybcsmbanki51x1pua9vpaiz/3fdqs909r4ije3r7t4rohezcl9"},"i":"6.1","r":"67%","d":"Aidan Zamiri","c":"Charli XCX, Rosanna Arquette, Kate Berlant","v":"Easy watch","a":""},{"t":"Jimpa","s":"Binge","y":"_Cq6KHwl2AQ","l":{"Binge":"https://binge.com.au/en-AU/movie-detail/jimpa/ArticleId:3evx5mnv4hi61v4pd4dm7e9m/0p2sikufvxb3ln271szcheml6v"},"i":"5.8","r":"50%","d":"Sophie Hyde","c":"Olivia Colman, John Lithgow, Aud Mason-Hyde","v":"","a":""},{"t":"The SpongeBob Movie: Search for SquarePants","s":"Stan","y":"ShOdVPIFTBI","l":{"Stan":"https://play.stan.com.au/programs/6307922"},"i":"5.7","r":"78%","d":"Derek Drymon","c":"Tom Kenny, Clancy Brown, Rodger Bumpass","v":"Easy watch","a":""},{"t":"Five Nights at Freddy's 2","s":"Netflix, Binge","y":"dSDpoobO6yM","l":{"Netflix":"https://www.netflix.com/title/82018798","Binge":"https://binge.com.au/en-AU/movie-detail/five-nights-at-freddy-s-2/ArticleId:3ad4udrndtdb1wnig08qlgclp/ofyhk8l5bqh8baeuh3x0rrfwhb"},"i":"5.1","r":"17%","d":"Emma Tammi","c":"Josh Hutcherson, Elizabeth Lail, Piper Rubio","v":"Edge of your seat","a":""},{"t":"The Death of Robin Hood","s":"Stan","y":"tlSDDuWxO_0","l":{"Stan":"https://play.stan.com.au/programs/7340535"},"i":"6.0","r":"69%","d":"Michael Sarnoski","c":"Hugh Jackman, Jodie Comer, Bill Skarsgård","v":"Edge of your seat","a":""},{"t":"The Dog Stars","s":"Disney+","y":"-xSxaE1ClEE","l":{"Disney+":"https://www.disneyplus.com/browse/entity-16ad5664-1735-45d6-bbd4-b5bfb333fa57"},"i":"6.2","r":"41%","d":"Ridley Scott","c":"Jacob Elordi, Josh Brolin, Margaret Qualley","v":"Edge of your seat","a":""},{"t":"Michael","s":"Netflix, Binge","y":"mbtgEE6rkxw","l":{"Netflix":"https://www.netflix.com/title/81948248","Binge":"https://binge.com.au/en-AU/movie-detail/michael-2026/ArticleId:195uirpyt4moa1w99eqop7k3k/flyxpdgqds4wm67eu5g9onybk9"},"i":"7.3","r":"38%","d":"Antoine Fuqua","c":"Jaafar Jackson, Colman Domingo, Nia Long","v":"Easy watch, Something real","a":"Golden Globe nom (Box Office Achievement)"},{"t":"The Super Mario Galaxy Movie","s":"Netflix","y":"FdL2GorGdKc","l":{"Netflix":"https://www.netflix.com/title/82647444"},"i":"6.2","r":"42%","d":"Aaron Horvath, Michael Jelenic","c":"Chris Pratt, Anya Taylor-Joy, Charlie Day","v":"Easy watch","a":""},{"t":"Ella McCay","s":"Disney+","y":"hJYPGhJDjaU","l":{"Disney+":"https://www.disneyplus.com/browse/entity-c2322ea3-5d8f-405c-a692-4690b03a64fe"},"i":"5.2","r":"23%","d":"James L. Brooks","c":"Emma Mackey, Jamie Lee Curtis, Jack Lowden","v":"Easy watch","a":""},{"t":"We Bury the Dead","s":"Netflix","y":"iE-W-wEJJqw","l":{"Netflix":"https://www.netflix.com/title/82052826"},"i":"5.6","r":"88%","d":"Zak Hilditch","c":"Daisy Ridley, Brenton Thwaites, Mark Coles Smith","v":"Edge of your seat","a":""},{"t":"Saipan","s":"Binge","y":"xtau1ro7unE","l":{"Binge":"https://binge.com.au/en-AU/movie-detail/saipan/ArticleId:dl4jethnfh5kfdohu794pu1mx/107ajoh113e6fupo0aai6uv2w0"},"i":"6.6","r":"90%","d":"Glenn Leyburn, Lisa Barros D'Sa","c":"Steve Coogan, Éanna Hardwicke, Jack Hickey","v":"Easy watch, Something real, Hidden gem","a":""},{"t":"It's Never Over, Jeff Buckley","s":"Netflix, Binge","y":"DRrcgLRX8Qc","l":{"Netflix":"https://www.netflix.com/title/82699316","Binge":"https://binge.com.au/en-AU/movie-detail/it-s-never-over-jeff-buckley/ArticleId:2sflii0iu82xtr1ljgof9kisj/xt7b86hw82gs2lyrg78c7zk0rm"},"i":"7.6","r":"98%","d":"Amy Berg","c":"Mary Guibert, Rebecca Moore, Joan Wasser","v":"Something real, Hidden gem","a":""},{"t":"Nirvanna the Band the Show the Movie","s":"Netflix","y":"y2K9ccMREOI","l":{"Netflix":"https://www.netflix.com/title/83030140"},"i":"7.6","r":"97%","d":"Matt Johnson","c":"Matt Johnson, Jay McCarrol, Jared Raab","v":"Easy watch, Hidden gem","a":""},{"t":"Oasis: Don't Look Back in Anger","s":"Disney+","y":"X9sIYLtgc_s","l":{"Disney+":"https://www.disneyplus.com/browse/entity-09aa241f-b771-4323-a7ac-e2dae4f3782e"},"i":"","r":"97%","d":"Dylan Southern, Will Lovelace","c":"Liam Gallagher, Noel Gallagher","v":"Easy watch, Something real","a":""},{"t":"Possible Love","s":"Netflix","y":"zd3qXH9qN70","l":{"Netflix":"https://www.netflix.com/title/82106490"},"i":"7.5","r":"100%","d":"Lee Chang-dong","c":"Jeon Do-yeon, Sul Kyung-gu, Zo In-sung","v":"Hidden gem","a":"4 Golden Globe noms; Venice Grand Jury Prize"},{"t":"Obsession","s":"HBO Max","y":"WY61cz9Bn4Q","l":{"HBO Max":"https://www.hbomax.com/au/en/movie/a086708a-2124-42c6-8941-c0f7fd95a353"},"i":"7.8","r":"93%","d":"Curry Barker","c":"Michael Johnston, Inde Navarrette, Cooper Tomlinson","v":"Edge of your seat","a":"3 Golden Globe noms"},{"t":"The Odyssey","s":"Buy only","y":"Mzw2ttJD2qQ","l":{},"i":"8.3","r":"94%","d":"Christopher Nolan","c":"Matt Damon, Tom Holland, Anne Hathaway","v":"Edge of your seat","a":"9 Golden Globe noms"},{"t":"Project Hail Mary","s":"Prime Video","y":"5VYsnngkS_U","l":{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.414eb1af-ee27-476c-bc46-bedd48595f59"},"i":"8.2","r":"95%","d":"Phil Lord, Christopher Miller","c":"Ryan Gosling, Sandra Hüller, James Ortiz","v":"Easy watch","a":"3 Golden Globe noms"},{"t":"You Can See Everything","s":"Not streaming yet","y":"GGJSRFWALTI","l":{},"i":"8.6","r":"97%","d":"Nathan Fielder, Lance Oppenheim","c":"Elizabeth Holmes, Nathan Fielder, Billy Evans","v":"Something real","a":"Golden Globe nom (Box Office Achievement)"},{"t":"La bola negra","s":"Not streaming yet","y":"IRHtqjHYPew","l":{},"i":"8.1","r":"87%","d":"Javier Calvo, Javier Ambrossi","c":"Guitarricadelafuente, Miguel Bernardeau, Carlos González","v":"","a":"7 Golden Globe noms"},{"t":"The Invite","s":"Paramount+","y":"OJ19I9q_hOQ","l":{"Paramount+":"https://www.paramountplus.com/movies/invite/ALVE01M49MSGNJE7Q96ET3EX9085BV"},"i":"7.4","r":"91%","d":"Olivia Wilde","c":"Olivia Wilde, Seth Rogen, Penélope Cruz","v":"Easy watch","a":"7 Golden Globe noms"},{"t":"The Drama","s":"HBO Max","y":"6zmKcUa4Xxk","l":{"HBO Max":"https://www.hbomax.com/au/en/movie/fad09d13-9973-4de6-9387-8698ba6ef4cf"},"i":"7.1","r":"77%","d":"Kristoffer Borgli","c":"Zendaya, Robert Pattinson, Alana Haim","v":"","a":"Golden Globe nom (Zendaya)"},{"t":"No Other Choice","s":"MUBI","y":"SK_DEabMNVg","l":{"MUBI":"https://mubi.com/films/no-other-choice"},"i":"7.5","r":"97%","d":"Park Chan-wook","c":"Lee Byung-hun, Son Ye-jin, Park Hee-soon","v":"Edge of your seat","a":"3 Golden Globe noms"},{"t":"Teenage Sex and Death at Camp Miasma","s":"Not streaming yet","y":"dimCiC_hdoA","l":{},"i":"7.2","r":"100%","d":"Jane Schoenbrun","c":"Hannah Einbinder, Gillian Anderson, Jack Haven","v":"Edge of your seat, Hidden gem","a":"Golden Globe nom (Hannah Einbinder); Cannes Queer Palm"},{"t":"Primetime","s":"Not streaming yet","y":"5fHXyqQOKL8","l":{},"i":"6.8","r":"","d":"Lance Oppenheim","c":"Robert Pattinson, Merritt Wever, Skyler Gisondo","v":"Something real","a":"Golden Globe nom (Robert Pattinson)"},{"t":"28 Years Later: The Bone Temple","s":"Prime Video","y":"rl_DJZCyEH4","l":{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71154e3a-a364-4edd-8f5d-1b9d725e9a61"},"i":"7.2","r":"91%","d":"Nia DaCosta","c":"Ralph Fiennes, Jack O'Connell, Alfie Williams","v":"Edge of your seat","a":""},{"t":"Wild Horse Nine","s":"Not streaming yet","y":"Haw_sznA5aQ","l":{},"i":"8.1","r":"93%","d":"Martin McDonagh","c":"John Malkovich, Sam Rockwell, Steve Buscemi","v":"","a":"5 Golden Globe noms; Venice Best Actor (John Malkovich)"},{"t":"I See Buildings Fall Like Lightning","s":"Not streaming yet","y":"sk7NF_LWhLs","l":{},"i":"7.4","r":"93%","d":"Clio Barnard","c":"Anthony Boyle, Joe Cole, Jay Lycurgo","v":"Hidden gem","a":"Cannes Directors' Fortnight Audience Award"},{"t":"Man on the Run","s":"Prime Video","y":"weyWG_ZbxOQ","l":{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71d33cb5-86bc-44b6-9980-f7cf14a200b7"},"i":"7.5","r":"100%","d":"Morgan Neville","c":"Paul McCartney, Linda McCartney","v":"Something real, Hidden gem","a":""},{"t":"Pulp: What Do You Do for an Encore?","s":"MUBI","y":"BPIyAvBd6a4","l":{"MUBI":"https://mubi.com/films/pulp-what-do-you-do-for-an-encore"},"i":"7.4","r":"","d":"Garth Jennings","c":"Jarvis Cocker","v":"Easy watch, Something real","a":""}];
 
-const KEYS = { films: "trailers.films.v2", services: "trailers.services.v1", known: "trailers.known.v1" };
+const KEYS = { films: "trailers.films.v3", services: "trailers.services.v1", known: "trailers.known.v1" };
 
 // ---------- Service look ----------
 const PATHS = {"Netflix":"m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z","HBO Max":"M7.042 16.896H4.414v-3.754H2.708v3.754H.01L0 7.22h2.708v3.6h1.706v-3.6h2.628zm12.043.046C21.795 16.94 24 14.689 24 11.978a4.89 4.89 0 0 0-4.915-4.92c-2.707-.002-4.09 1.991-4.432 2.795.003-1.207-1.187-2.632-2.58-2.634H7.59v9.674l4.181.001c1.686 0 2.886-1.46 2.888-2.713.385.788 1.72 2.762 4.427 2.76zm-7.665-3.936c.387 0 .692.382.692.817 0 .435-.305.817-.692.817h-1.33v-1.634zm.005-3.633c.387 0 .692.382.692.817 0 .436-.305.818-.692.818h-1.33V9.373zm1.77 2.607c.305-.039.813-.387.992-.61-.063.276-.068 1.074.006 1.35-.204-.314-.688-.701-.998-.74zm3.43 0a2.462 2.462 0 1 1 4.924 0 2.462 2.462 0 0 1-4.925 0zm2.462 1.936a1.936 1.936 0 1 0 0-3.872 1.936 1.936 0 0 0 0 3.872Z","Paramount+":"M16.347 21.373c.057-.084.151-.314-.025-.74l-.53-1.428c-.073-.182.084-.293.19-.173 0 0 1.004 1.157 1.264 1.64l.495.822c.425.028 1.6.06 2.732.06a3.26 3.26 0 0 1-.316-.364c-1.93-2.392-3.154-3.724-3.166-3.737-.391-.426-.572-.508-.87-.643a4.82 4.82 0 0 1-.138-.065v.364c0 .047-.057.073-.086.022l-2.846-5.001a1.598 1.598 0 0 0-.508-.587l-.277-.194-1.354 3.123c.212 0 .354.216.27.409l-1.25 2.893h1.147c.443 0 .883.087 1.294.255l.302.125s-.913 1.878-.913 2.867c0 .181.028.362.075.534h2.104l-.096-.595s1.266.294 2.502.413M12 2.437c-6.627 0-12 5.373-12 12 0 2.669.873 5.133 2.346 7.126.503-.218.783-.542.983-.791l2.234-2.858a.467.467 0 0 1 .179-.138l.336-.146 3.674-4.659.534-.417 1.094-1.524a.482.482 0 0 1 .101-.102l.478-.347a.34.34 0 0 1 .398-.004l.578.407c.308.216.557.504.726.84l2.322 4.077c.051.09.09.129.182.174.454.227.732.268 1.33.913.277.304 1.495 1.666 3.203 3.784.236.318.538.588.963.783A11.948 11.948 0 0 0 24 14.437c0-6.627-5.373-12-12-12M3.236 15.1l-.778-.253-.48.662v-.818l-.778-.253.778-.253v-.818l.48.662.778-.253-.48.662Zm-.185 2.676-.252.778-.253-.778h-.818l.661-.481-.253-.777.663.48.66-.48-.252.777.662.481Zm.156-6.195.253.778-.661-.48-.663.48.253-.778-.66-.48h.817l.253-.778.252.777h.818Zm1.314-1.76L4.04 9.16l-.778.253.48-.661-.48-.663.778.254.48-.662v.818l.778.253-.777.252Zm2.045-2.862-.253.777-.252-.777h-.818l.662-.48-.253-.778.661.48.661-.48-.252.777.662.48Zm2.577-1.313-.48.661V5.49l-.779-.254.778-.253v-.817l.48.66.78-.253-.481.663.48.66zm3.265-.75.253.778-.661-.48-.662.48.252-.777-.66-.481h.818L12 3.637l.252.778h.818zm2.93.595v.816l-.481-.661-.777.252.48-.662-.48-.662.777.253.48-.66v.817l.779.252zm5.426 8.285.778.253.48-.662v.818l.778.253-.778.253v.818l-.48-.662-.778.253.48-.662zm-3.077-6.04-.253-.777h-.818l.662-.48-.253-.778.662.48.662-.48-.254.778.662.48h-.818zm1.792 2.086v-.818l-.777-.252.777-.253V7.68l.481.662.777-.254-.48.663.48.66-.777-.252zm1.469 1.278.253-.777.254.777h.816l-.66.481.252.778-.662-.48-.661.48.253-.778-.662-.48zm.506 6.676-.253.778-.253-.778h-.817l.662-.481-.253-.777.66.48.663-.48-.253.777.661.481zm-12.08-.615.76-1.588c.024-.048-.032-.108-.067-.067l-.664.668c-.313.329-.847 1.25-.95 1.421l-.808 1.335a.109.109 0 0 1 .1.162l-.739 1.238c-.18.309.145.523.189.452 1.157-1.868 1.832-1.719 1.832-1.719l.387-.897c.022-.047-.001-.1-.05-.12-.12-.05-.316-.27.01-.885z","MUBI":"M3.357.033A3.357 3.357 0 0 0 0 3.39a3.357 3.357 0 0 0 3.357 3.357A3.357 3.357 0 0 0 6.713 3.39 3.357 3.357 0 0 0 3.357.033Zm8.643 0A3.357 3.357 0 0 0 8.645 3.39 3.357 3.357 0 0 0 12 6.746a3.357 3.357 0 0 0 3.357-3.357A3.357 3.357 0 0 0 12 .033Zm-8.643 8.61A3.357 3.357 0 0 0 0 12a3.357 3.357 0 0 0 3.357 3.355A3.357 3.357 0 0 0 6.713 12a3.357 3.357 0 0 0-3.356-3.357Zm8.643 0A3.357 3.357 0 0 0 8.645 12 3.357 3.357 0 0 0 12 15.355 3.357 3.357 0 0 0 15.357 12 3.357 3.357 0 0 0 12 8.643zm8.643 0A3.357 3.357 0 0 0 17.287 12a3.357 3.357 0 0 0 3.356 3.355A3.357 3.357 0 0 0 24 12a3.357 3.357 0 0 0-3.357-3.357Zm-17.286 8.61A3.357 3.357 0 0 0 0 20.612a3.357 3.357 0 0 0 3.357 3.356 3.357 3.357 0 0 0 3.356-3.356 3.357 3.357 0 0 0-3.356-3.357Zm8.643 0a3.357 3.357 0 0 0-3.355 3.358A3.357 3.357 0 0 0 12 23.967a3.357 3.357 0 0 0 3.357-3.356A3.357 3.357 0 0 0 12 17.254z"};
@@ -381,6 +453,12 @@ function youtubeId(value) {
 }
 
 const splitServices = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+const num = s => { const n = parseFloat(String(s || "").replace(/[^\d.]/g, "")); return isNaN(n) ? null : n; };
+function makeFilm(title, services, id, links, imdb, rt, director, starring, vibes, awards) {
+  return { title: String(title || "").trim(), services: splitServices(services), id, links: links || {},
+           imdb: num(imdb), rt: num(rt), directors: splitServices(director), cast: splitServices(starring),
+           vibes: splitServices(vibes).map(v => v.toLowerCase()), awards: String(awards || "").trim() };
+}
 
 function filmsFromCSV(text) {
   const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== ""));
@@ -389,15 +467,17 @@ function filmsFromCSV(text) {
   const lower = head.map(h => h.toLowerCase());
   const iTitle = lower.indexOf("title"), iService = lower.indexOf("service"), iTrailer = lower.indexOf("trailer");
   const iWatch = lower.indexOf("watch link"); // older single-link layout
+  const col = name => lower.indexOf(name), cell = (r, i) => i >= 0 ? (r[i] || "") : "";
+  const iImdb = col("imdb"), iRt = col("rotten tomatoes"), iDir = col("director"), iCast = col("starring"), iVibes = col("vibes"), iAwards = col("awards");
   if (iTitle < 0 || iTrailer < 0) throw new Error("The sheet needs Title and Trailer columns.");
   const linkCols = head.map((h, i) => [h, i]).filter(([h]) => / link$/i.test(h) && !/^watch link$/i.test(h))
                        .map(([h, i]) => [h.replace(/ link$/i, "").trim(), i]);
   return rows.slice(1).map(r => {
-    const services = splitServices(iService >= 0 ? r[iService] : "");
+    const services = splitServices(cell(r, iService));
     const links = {};
     for (const [svc, i] of linkCols) { const v = (r[i] || "").trim(); if (v) links[svc] = v; }
     if (iWatch >= 0 && (r[iWatch] || "").trim() && services[0] && !links[services[0]]) links[services[0]] = r[iWatch].trim();
-    return { title: (r[iTitle] || "").trim(), services, links, id: youtubeId(r[iTrailer]) };
+    return makeFilm(r[iTitle], cell(r, iService), youtubeId(r[iTrailer]), links, cell(r, iImdb), cell(r, iRt), cell(r, iDir), cell(r, iCast), cell(r, iVibes), cell(r, iAwards));
   }).filter(f => f.id && f.title);
 }
 
@@ -415,7 +495,7 @@ async function loadFilms() {
     console.warn("Sheet load failed:", err);
     const cached = store.get(KEYS.films);
     if (Array.isArray(cached) && cached.length) return { films: cached, from: "cache" };
-    return { films: FALLBACK.map(([title, s, id, links]) => ({ title, services: splitServices(s), id, links })), from: "fallback" };
+    return { films: FALLBACK.map(o => makeFilm(o.t, o.s, o.y, o.l, o.i, o.r, o.d, o.c, o.v, o.a)), from: "fallback" };
   }
 }
 
@@ -561,7 +641,7 @@ function updateCount() {
   const btn = $("svcDone");
   btn.disabled = n === 0;
   btn.innerHTML = n === 0 ? "Pick a service to start"
-    : editing ? "Done" : `<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Start watching`;
+    : editing ? "Done" : "Next";
   cancelAnimationFrame(countAnim);
   const from = shownCount, t0 = performance.now();
   const step = t => {
@@ -591,11 +671,9 @@ $("svcDone").addEventListener("click", () => {
   const before = (store.get(KEYS.services) || []).map(s => s.toLowerCase()).sort().join("|");
   saveSelection();
   const changed = before !== selected.map(s => s.toLowerCase()).sort().join("|");
-  hideScreen($("services"));
-  $("ready").hidden = true;
-  if (!started) { startPlayback(); return; }
-  if (changed) { buildPlaylist(); showFilm(0, 0); }
-  else if (playerReady) { player.playVideo(); }
+  $("services").hidden = true;
+  if (!started || changed) { openVibe(started); return; }
+  if (playerReady) player.playVideo();
 });
 
 $("closeServices").addEventListener("click", () => {
@@ -604,19 +682,116 @@ $("closeServices").addEventListener("click", () => {
   if (playerReady) player.playVideo();
 });
 
-// ---------- Ready screen ----------
-function renderReady() {
-  const on = services.filter(s => isOn(s.name, selected));
-  const n = playable(allFilms, selected).length;
-  $("readyLede").textContent = `${n} ${n === 1 ? "trailer" : "trailers"} from your ${on.length === 1 ? "service" : on.length + " services"}, shuffled.`;
-  $("chips").innerHTML = on.map((s, i) => `<span class="chip" title="${esc(s.name)}" style="animation-delay:${i * 50}ms">${badgeHTML(s.name)}</span>`).join("");
-  $("readyStart").disabled = n === 0;
+// ---------- Vibe screen ----------
+const ICON = d => `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const VIBES = [
+  { key: "easy",  label: "Easy watch",        sub: "Light and fun",          icon: ICON('<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5h.01M15 9.5h.01"/>'), test: f => f.vibes.includes("easy watch") },
+  { key: "real",  label: "Something real",    sub: "Docos, true stories",          icon: ICON('<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>'), test: f => f.vibes.includes("something real") },
+  { key: "award", label: "Award buzz",        sub: "Oscar & Globe noms", icon: ICON('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'), test: f => !!f.awards },
+  { key: "top",   label: "Top rated",         sub: "IMDb 7.5+ or RT 93%+",           icon: ICON('<path d="M12 3l2.6 5.6L20 9.3l-4 4 1 5.7-5-2.8-5 2.8 1-5.7-4-4 5.4-.7z"/>'), test: f => (f.imdb || 0) >= 7.5 || (f.rt || 0) >= 93 },
+  { key: "edge",  label: "Edge of your seat", sub: "Thrillers and horror",            icon: ICON('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'), test: f => f.vibes.includes("edge of your seat") },
+  { key: "gems",  label: "Hidden gems",       sub: "Under the radar", icon: ICON('<path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 18 3-18"/>'), test: f => f.vibes.includes("hidden gem") }
+];
+let pickedVibes = [], pickedPeople = [], vibeFromPlayer = false;
+
+function people(list) {
+  const m = new Map();
+  for (const f of list) {
+    for (const d of f.directors) { const p = m.get(d) || { name: d, n: 0, dir: true }; p.n++; p.dir = true; m.set(d, p); }
+    for (const c of f.cast) { const p = m.get(c) || { name: c, n: 0, dir: false }; p.n++; m.set(c, p); }
+  }
+  return [...m.values()];
 }
-$("readyStart").addEventListener("click", () => { hideScreen($("ready")); startPlayback(); });
-$("readyEdit").addEventListener("click", () => { $("ready").hidden = true; openServices(false); });
+const hasPerson = (f, name) => f.directors.includes(name) || f.cast.includes(name);
+function vibeMatches(pool) {
+  if (!pickedVibes.length && !pickedPeople.length) return [];
+  const tests = VIBES.filter(v => pickedVibes.includes(v.key));
+  return pool.filter(f => tests.some(v => v.test(f)) || pickedPeople.some(p => hasPerson(f, p)));
+}
+
+function renderVibe() {
+  const pool = playable(allFilms, selected);
+  const on = services.filter(s => isOn(s.name, selected));
+  $("vibeSvcs").innerHTML = on.map(s => badgeHTML(s.name)).join("") + '<span class="more">Change</span>';
+  $("allSub").textContent = `All ${pool.length} trailers, shuffled`;
+  // Vibe cards (hidden when none of your films fit).
+  const grid = $("vgrid"); grid.innerHTML = "";
+  VIBES.forEach((v, i) => {
+    const n = pool.filter(v.test).length;
+    if (!n) { pickedVibes = pickedVibes.filter(k => k !== v.key); return; }
+    const card = document.createElement("button");
+    card.className = "vcard" + (pickedVibes.includes(v.key) ? " on" : "");
+    card.style.animationDelay = (60 + i * 40) + "ms";
+    card.innerHTML = `<span class="ic">${v.icon}</span><span class="n">${n}</span><span><b>${v.label}</b><small>${v.sub}</small></span>`;
+    card.addEventListener("click", () => {
+      pickedVibes = pickedVibes.includes(v.key) ? pickedVibes.filter(k => k !== v.key) : [...pickedVibes, v.key];
+      card.classList.toggle("on", pickedVibes.includes(v.key));
+      if (navigator.vibrate) navigator.vibrate(8);
+      updateVibeCount();
+    });
+    grid.appendChild(card);
+  });
+  // The name river: everyone in your films, drifting in four lanes. Bigger names are in more films.
+  const ppl = shuffle(people(pool));
+  pickedPeople = pickedPeople.filter(p => ppl.some(x => x.name === p));
+  const lanes = [[], [], [], []];
+  ppl.sort((a, b) => b.n - a.n).forEach((p, i) => lanes[i % 4].push(p));
+  const river = $("river"); river.innerHTML = "";
+  lanes.forEach((lane, li) => {
+    if (!lane.length) return;
+    const items = shuffle(lane);
+    const el = document.createElement("div");
+    el.className = "lane" + (li % 2 ? " rev" : "");
+    const track = document.createElement("div");
+    track.className = "track";
+    track.style.setProperty("--dur", Math.max(40, items.length * 5.5) * (1 + li * 0.12) + "s");
+    const pill = p => `<button class="person${p.n > 1 ? " big" : ""}${p.dir ? " dir" : ""}${pickedPeople.includes(p.name) ? " on" : ""}" data-name="${esc(p.name)}">${esc(p.name)}</button>`;
+    track.innerHTML = items.map(pill).join("") + items.map(pill).join(""); // twice, for a seamless loop
+    el.appendChild(track);
+    // Hold the lane still while a finger is on it, so names are easy to tap.
+    el.addEventListener("pointerdown", () => el.classList.add("hold"));
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => el.addEventListener(ev, () => setTimeout(() => el.classList.remove("hold"), 600)));
+    river.appendChild(el);
+  });
+  river.onclick = e => {
+    const b = e.target.closest(".person"); if (!b) return;
+    const name = b.dataset.name;
+    pickedPeople = pickedPeople.includes(name) ? pickedPeople.filter(n => n !== name) : [...pickedPeople, name];
+    river.querySelectorAll(".person").forEach(x => { if (x.dataset.name === name) x.classList.toggle("on", pickedPeople.includes(name)); });
+    if (navigator.vibrate) navigator.vibrate(8);
+    updateVibeCount();
+  };
+  updateVibeCount();
+}
+
+function updateVibeCount() {
+  const n = vibeMatches(playable(allFilms, selected)).length, picked = pickedVibes.length + pickedPeople.length;
+  $("vibeCount").innerHTML = picked ? `<b>${n}</b> ${n === 1 ? "trailer" : "trailers"} match` : "Pick as many as you like";
+  const go = $("vibeGo");
+  go.disabled = n === 0;
+  go.innerHTML = !picked ? "Pick a vibe or a name" : n === 0 ? "Nothing matches yet"
+    : `<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Play ${n} ${n === 1 ? "trailer" : "trailers"}`;
+}
+
+function openVibe(fromPlayer) {
+  vibeFromPlayer = !!fromPlayer;
+  $("closeVibe").hidden = !vibeFromPlayer;
+  if (playerReady) player.pauseVideo();
+  renderVibe();
+  showScreen($("vibe"));
+}
+
+function playList(list) {
+  hideScreen($("vibe"));
+  films = shuffle(list); index = 0;
+  if (!started) startPlayback(); else showFilm(0, 0);
+}
+$("vibeAll").addEventListener("click", () => { pickedVibes = []; pickedPeople = []; playList(playable(allFilms, selected)); });
+$("vibeGo").addEventListener("click", () => playList(vibeMatches(playable(allFilms, selected))));
+$("vibeSvcs").addEventListener("click", () => { $("vibe").hidden = true; openServices(vibeFromPlayer); });
+$("closeVibe").addEventListener("click", () => { hideScreen($("vibe")); if (playerReady) player.playVideo(); });
 
 // ---------- Playback ----------
-function buildPlaylist() { films = shuffle(playable(allFilms, selected)); index = 0; }
 
 function setButton(film) {
   const btn = $("open");
@@ -658,7 +833,7 @@ function watchForStall() {
   clearTimeout(stallTimer);
   stallTimer = setTimeout(() => {
     const s = player.getPlayerState ? player.getPlayerState() : -1;
-    if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING && $("services").hidden) $("resume").hidden = false;
+    if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING && $("services").hidden && $("vibe").hidden) $("resume").hidden = false;
   }, 3500);
 }
 
@@ -704,7 +879,6 @@ function createPlayer() {
 function startPlayback() {
   if (!ytReady) { toast("Still loading YouTube…"); setTimeout(startPlayback, 500); return; }
   started = true;
-  buildPlaylist();
   showFilm(0, 0);
   createPlayer(); // created inside the tap so it may play with sound
   if (source === "cache") toast("Couldn't reach the sheet, showing the last saved list.", 3500);
@@ -737,7 +911,7 @@ function togglePlay() {
   });
   area.addEventListener("pointercancel", () => { tracking = false; });
   document.addEventListener("keydown", e => {
-    if (!started || !$("services").hidden) return;
+    if (!started || !$("services").hidden || !$("vibe").hidden) return;
     if (e.key === "ArrowRight") next();
     else if (e.key === "ArrowLeft") prev();
     else if (e.key === " ") { e.preventDefault(); togglePlay(); }
@@ -745,7 +919,10 @@ function togglePlay() {
 })();
 
 $("open").addEventListener("click", () => { if (playerReady) player.pauseVideo(); });
-$("gear").addEventListener("click", () => openServices(true));
+$("gear").addEventListener("click", e => { e.stopPropagation(); $("menu").hidden = !$("menu").hidden; });
+document.addEventListener("pointerdown", e => { if (!$("menu").hidden && !e.target.closest("#menu, #gear")) $("menu").hidden = true; });
+$("menuVibe").addEventListener("click", () => { $("menu").hidden = true; openVibe(true); });
+$("menuSvcs").addEventListener("click", () => { $("menu").hidden = true; openServices(true); });
 $("resumeBtn").addEventListener("click", () => {
   $("resume").hidden = true;
   if (playerReady) { player.unMute(); player.playVideo(); watchForStall(); }
@@ -764,8 +941,8 @@ loadFilms().then(result => {
   if (!saved) { newServices = []; openServices(false); return; }
   newServices = services.map(s => s.name).filter(n => !known.some(k => k.toLowerCase() === n.toLowerCase()));
   if (!playable(allFilms, selected).length) { openServices(false); return; }
-  renderReady(); showScreen($("ready"));
-  if (newServices.length) toast(`New in the sheet: ${newServices.join(", ")}. Tap "Change services" to add.`, 4500);
+  openVibe(false);
+  if (newServices.length) toast(`New service in the sheet: ${newServices.join(", ")}. Tap your service icons to add it.`, 4500);
 });
 
 const tag = document.createElement("script");
