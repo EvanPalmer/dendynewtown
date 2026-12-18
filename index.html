@@ -268,8 +268,7 @@
     box-shadow: 0 0 0 2px #ff4d6d, 0 14px 30px -10px rgba(224,36,94,.6); }
   .vcard.on .ic { background: linear-gradient(135deg, #ff6a3d, #e0245e); }
   .vcard.on .n { color: #fff; }
-  .sect { height: 1px; margin: 24px 0 18px; background: rgba(255,255,255,.08); }
-  .river { margin: 0 -22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    .river { margin: 0 -22px; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
     -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
   .lane { overflow: hidden; touch-action: pan-y; cursor: grab; }
   .track { display: flex; gap: 10px; width: max-content; will-change: transform; }
@@ -279,8 +278,18 @@
     transition: background .25s, color .25s, box-shadow .25s, transform .2s var(--ease);
   }
   .person.big { font-size: 17px; font-weight: 800; color: #fff; padding: 11px 18px; }
-  .person.dir { font-style: italic; }
-  .person.dir::before { content: "dir. "; font-style: normal; font-size: .72em; font-weight: 700; color: #ff7a8f; letter-spacing: .5px; }
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; width: 230px; margin: 24px 0 16px; padding: 4px;
+    border-radius: 999px; background: #111114; border: 1px solid rgba(255,255,255,.08); touch-action: pan-y; }
+  .seg .thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px;
+    background: linear-gradient(135deg, #ff6a3d, #e0245e); box-shadow: 0 6px 18px -6px rgba(224,36,94,.8);
+    transition: transform .32s var(--ease); }
+  .seg.dir .thumb { transform: translateX(100%); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 10px 0; font-size: 15px; font-weight: 700;
+    color: var(--mute); cursor: pointer; transition: color .25s; }
+  .seg:not(.dir) button[data-m="cast"], .seg.dir button[data-m="dir"] { color: #fff; }
+  .river { transition: opacity .2s ease, transform .25s var(--ease); }
+  .river.out-l { opacity: 0; transform: translateX(-30px); }
+  .river.out-r { opacity: 0; transform: translateX(30px); }
   .person.on { background: linear-gradient(135deg, #ff6a3d, #e0245e); color: #fff; border-color: transparent; box-shadow: 0 8px 22px -8px rgba(224,36,94,.8); }
   .person.on.dir::before { color: rgba(255,255,255,.85); }
   .person:active { transform: scale(.94); }
@@ -355,7 +364,7 @@
     <button class="svcrow" id="vibeSvcs" aria-label="Change services"></button>
     <button class="allcard" id="vibeAll"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></span><span><b>Surprise me</b></span></button>
     <div class="vgrid" id="vgrid"></div>
-    <div class="sect"></div>
+    <div class="seg" id="seg"><span class="thumb"></span><button data-m="cast">Actors</button><button data-m="dir">Directors</button></div>
     <div class="river" id="river"></div>
   </div>
   <div class="dock">
@@ -692,8 +701,8 @@ let pickedVibes = [], pickedPeople = [], vibeFromPlayer = false;
 function people(list) {
   const m = new Map();
   for (const f of list) {
-    for (const d of f.directors) { const p = m.get(d) || { name: d, n: 0, dir: true }; p.n++; p.dir = true; m.set(d, p); }
-    for (const c of f.cast) { const p = m.get(c) || { name: c, n: 0, dir: false }; p.n++; m.set(c, p); }
+    for (const d of f.directors) { const p = m.get(d) || { name: d, cast: 0, dir: 0 }; p.dir++; m.set(d, p); }
+    for (const c of f.cast) { const p = m.get(c) || { name: c, cast: 0, dir: 0 }; p.cast++; m.set(c, p); }
   }
   return [...m.values()];
 }
@@ -771,29 +780,63 @@ function renderVibe() {
     });
     grid.appendChild(card);
   });
-  // The name river: everyone in your films, drifting in four lanes. Bigger names are in more films.
-  const ppl = shuffle(people(pool));
-  pickedPeople = pickedPeople.filter(p => ppl.some(x => x.name === p));
-  const lanes = [[], [], [], []];
-  ppl.sort((a, b) => b.n - a.n).forEach((p, i) => lanes[i % 4].push(p));
+  setSeg();
+  renderRiver();
+  updateVibeCount();
+}
+
+// ---------- Actors | Directors ----------
+let peopleMode = store.get("trailers.peopleMode") === "dir" ? "dir" : "cast";
+function setSeg() { $("seg").classList.toggle("dir", peopleMode === "dir"); }
+function renderRiver() {
+  const pool = playable(allFilms, selected);
+  const all = people(pool);
+  pickedPeople = pickedPeople.filter(p => all.some(x => x.name === p));
+  const ppl = all.filter(p => p[peopleMode] > 0).map(p => ({ name: p.name, n: p[peopleMode] }));
+  const laneCount = Math.max(1, Math.min(4, Math.ceil(ppl.length / 7)));
+  const lanes = Array.from({ length: laneCount }, () => []);
+  shuffle(ppl).sort((a, b) => b.n - a.n).forEach((p, i) => lanes[i % laneCount].push(p));
   const river = $("river"); river.innerHTML = "";
   stopLanes();
   lanes.forEach((lane, li) => {
     if (!lane.length) return;
-    const items = shuffle(lane);
+    let items = shuffle(lane);
+    while (items.length < 6) items = items.concat(items);  // short lanes still fill the width
     const el = document.createElement("div");
     el.className = "lane";
     const track = document.createElement("div");
     track.className = "track";
-    const pill = p => `<button class="person${p.n > 1 ? " big" : ""}${p.dir ? " dir" : ""}${pickedPeople.includes(p.name) ? " on" : ""}" data-name="${esc(p.name)}">${esc(p.name)}</button>`;
+    const pill = p => `<button class="person${p.n > 1 ? " big" : ""}${pickedPeople.includes(p.name) ? " on" : ""}" data-name="${esc(p.name)}">${esc(p.name)}</button>`;
     track.innerHTML = items.map(pill).join("") + items.map(pill).join(""); // twice, for a seamless loop
     el.appendChild(track);
     river.appendChild(el);
     addLane(el, track, (li % 2 ? 1 : -1) * (14 + li * 3));
   });
   startLanes();
-  updateVibeCount();
 }
+function switchMode(mode) {
+  if (mode === peopleMode) return;
+  peopleMode = mode; store.set("trailers.peopleMode", mode); setSeg();
+  if (navigator.vibrate) navigator.vibrate(8);
+  const river = $("river"), dirOut = mode === "dir" ? "out-l" : "out-r", dirIn = mode === "dir" ? "out-r" : "out-l";
+  river.classList.add(dirOut);
+  setTimeout(() => {
+    renderRiver();
+    river.style.transition = "none"; river.classList.remove(dirOut); river.classList.add(dirIn);
+    void river.offsetWidth; river.style.transition = ""; river.classList.remove(dirIn);
+  }, 200);
+}
+(function setupSeg() {
+  const seg = $("seg"); let x0 = null;
+  seg.addEventListener("pointerdown", e => { x0 = e.clientX; });
+  seg.addEventListener("pointerup", e => {
+    if (x0 === null) return;
+    const dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 18) { switchMode(dx > 0 ? "dir" : "cast"); return; }  // swipe the switch
+    const b = e.target.closest("button"); if (b) switchMode(b.dataset.m);    // or tap a side
+  });
+  seg.addEventListener("pointercancel", () => { x0 = null; });
+})();
 
 function updateVibeCount() {
   const n = vibeMatches(playable(allFilms, selected)).length, picked = pickedVibes.length + pickedPeople.length;
