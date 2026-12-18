@@ -3,118 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#07070a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Trailers">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Trailers</title>
 <style>
-  :root { --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px); }
+  :root {
+    --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --bg: #07070a; --ink: #f5f5f7; --mute: rgba(245,245,247,.62); --line: rgba(255,255,255,.1);
+    --accent: #ff4d3d;
+    --ease: cubic-bezier(.2,.8,.2,1);
+  }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body {
-    margin: 0; height: 100%; background: #000; color: #fff; overflow: hidden;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    overscroll-behavior: none; touch-action: none; user-select: none; -webkit-user-select: none;
+    margin: 0; height: 100%; background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    overscroll-behavior: none; user-select: none; -webkit-user-select: none;
+    -webkit-font-smoothing: antialiased;
   }
-  #stage { position: fixed; inset: 0; }
+  button { font: inherit; color: inherit; }
+  [hidden] { display: none !important; }
+
+  /* ---------- Player ---------- */
+  #stage { position: fixed; inset: 0; background: #000; touch-action: none; }
   #player, #stage iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  /* Catches swipes and taps above the video, because touches inside the YouTube frame never reach the page. */
+  /* Touches inside the YouTube frame never reach the page, so this layer catches swipes and taps. */
   #touch { position: absolute; inset: 0; z-index: 2; }
+  /* The next film's still covers the frame while the trailer loads, so changes feel instant. */
+  #poster {
+    position: absolute; inset: 0; z-index: 1; background: #000 center/cover no-repeat;
+    opacity: 0; pointer-events: none; transition: opacity .45s ease;
+  }
+  #poster.show { opacity: 1; transition: none; }
+  #poster.slide-l { animation: slideL .32s var(--ease); }
+  #poster.slide-r { animation: slideR .32s var(--ease); }
+  @keyframes slideL { from { transform: translateX(100%); } to { transform: none; } }
+  @keyframes slideR { from { transform: translateX(-100%); } to { transform: none; } }
+  #poster::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(0,0,0,.55));
+  }
+  #shade {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 34%; z-index: 2; pointer-events: none;
+    background: linear-gradient(to top, rgba(0,0,0,.55), rgba(0,0,0,0));
+  }
+
+  #gear {
+    position: absolute; z-index: 4; top: calc(14px + var(--safe-t)); right: calc(14px + var(--safe-r));
+    width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(20,20,24,.38); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+    display: grid; place-items: center; cursor: pointer; padding: 0;
+    transition: transform .2s var(--ease), background .2s;
+  }
+  #gear:active { transform: scale(.9) rotate(30deg); background: rgba(40,40,46,.6); }
+  #gear svg { width: 22px; height: 22px; opacity: .92; }
+
   #open {
     position: absolute; z-index: 3; left: 50%; transform: translateX(-50%);
-    bottom: calc(28px + var(--safe-b));
-    padding: 14px 26px; border-radius: 999px; border: 0;
-    background: rgba(255,255,255,0.94); color: #000; text-decoration: none;
-    font-size: 17px; font-weight: 600; white-space: nowrap;
-    box-shadow: 0 4px 18px rgba(0,0,0,0.45);
+    bottom: calc(30px + var(--safe-b));
+    display: flex; align-items: center; gap: 12px;
+    padding: 8px 22px 8px 8px; border-radius: 999px; text-decoration: none; color: #fff;
+    background: rgba(18,18,22,.46); border: 1px solid rgba(255,255,255,.16);
+    -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5);
+    box-shadow: 0 10px 30px rgba(0,0,0,.35), 0 0 0 0 var(--brand, transparent);
+    font-size: 16px; font-weight: 600; letter-spacing: .1px; white-space: nowrap;
+    transition: transform .2s var(--ease), box-shadow .3s;
+    animation: rise .45s var(--ease);
   }
-  #open[hidden] { display: none; }
-  .screen {
-    position: absolute; inset: 0; z-index: 5; display: flex; flex-direction: column;
-    align-items: center; justify-content: center; gap: 18px; padding: 24px; text-align: center;
-    background: #000;
+  #open:active { transform: translateX(-50%) scale(.96); }
+  #open .badge { width: 34px; height: 34px; border-radius: 50%; }
+  #open .badge .mono { font-size: 13px; }
+  #open small { display: block; font-size: 11px; font-weight: 500; color: var(--mute); letter-spacing: .3px; text-transform: uppercase; }
+  @keyframes rise { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translateX(-50%); } }
+
+  #progress {
+    position: absolute; z-index: 3; left: 0; bottom: 0; height: 3px; width: 100%;
+    transform-origin: left; transform: scaleX(0); background: var(--brand, #fff);
+    box-shadow: 0 0 12px var(--brand, #fff); opacity: .9;
   }
-  .screen[hidden] { display: none; }
-  .screen.dim { background: rgba(0,0,0,0.55); }
-  .big {
-    padding: 18px 40px; border-radius: 999px; border: 0; background: #fff; color: #000;
-    font-size: 20px; font-weight: 700; cursor: pointer;
+
+  #pausemark {
+    position: absolute; z-index: 3; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px;
+    border-radius: 50%; background: rgba(0,0,0,.45); display: grid; place-items: center;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    opacity: 0; transform: scale(.8); transition: opacity .2s, transform .25s var(--ease); pointer-events: none;
   }
-  .note { color: #aaa; font-size: 14px; max-width: 320px; line-height: 1.4; }
+  #pausemark.show { opacity: 1; transform: none; }
+  #pausemark svg { width: 34px; height: 34px; }
+
   #toast {
-    position: absolute; z-index: 4; left: 50%; transform: translateX(-50%);
-    top: calc(18px + var(--safe-t)); padding: 8px 14px; border-radius: 10px;
-    background: rgba(0,0,0,0.7); color: #fff; font-size: 14px; opacity: 0;
-    transition: opacity .25s; pointer-events: none; max-width: 90vw; text-align: center;
+    position: absolute; z-index: 6; left: 50%; transform: translate(-50%, -8px);
+    top: calc(70px + var(--safe-t)); padding: 10px 16px; border-radius: 14px;
+    background: rgba(18,18,22,.72); color: #fff; font-size: 14px; opacity: 0;
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+    transition: opacity .25s, transform .25s var(--ease); pointer-events: none; max-width: 86vw; text-align: center;
   }
-  #toast.show { opacity: 1; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  #resume { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; background: rgba(0,0,0,.5); }
+
+  /* ---------- Cinematic screens ---------- */
+  .screen {
+    position: fixed; inset: 0; z-index: 10; overflow: hidden; background: var(--bg);
+    display: flex; flex-direction: column; touch-action: pan-y;
+    transition: opacity .45s ease, transform .45s var(--ease);
+  }
+  .screen.leaving { opacity: 0; transform: scale(1.04); pointer-events: none; }
+  .screen.entering { animation: enter .5s var(--ease); }
+  @keyframes enter { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+
+  .wall {
+    position: absolute; inset: -20%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    transform: rotate(-8deg); filter: blur(6px) saturate(1.2) brightness(.55);
+    animation: drift 60s linear infinite alternate; pointer-events: none;
+  }
+  .wall div { aspect-ratio: 16/9; border-radius: 10px; background: #15151a center/cover no-repeat; }
+  @keyframes drift { from { transform: rotate(-8deg) translateY(0); } to { transform: rotate(-8deg) translateY(-18%); } }
+  .veil {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(120% 70% at 50% 0%, rgba(7,7,10,.25), rgba(7,7,10,.85) 70%),
+      linear-gradient(to bottom, rgba(7,7,10,.2), rgba(7,7,10,.92) 75%, var(--bg));
+  }
+  .content {
+    position: relative; z-index: 1; flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    padding: calc(28px + var(--safe-t)) 22px calc(150px + var(--safe-b));
+    max-width: 560px; width: 100%; margin: 0 auto;
+  }
+  .brandmark { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 3px; font-size: 13px; text-transform: uppercase; color: var(--mute); }
+  .brandmark i {
+    width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-style: normal;
+    background: linear-gradient(135deg, #ff6a3d, #e0245e); box-shadow: 0 4px 14px rgba(224,36,94,.45);
+  }
+  .brandmark i::before { content: ""; border-left: 9px solid #fff; border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 2px; }
+  h1 { font-size: clamp(30px, 8.4vw, 40px); line-height: 1.05; letter-spacing: -.8px; margin: 26px 0 10px; font-weight: 800; }
+  h1 em { font-style: normal; background: linear-gradient(90deg, #ff8a5c, #ff3d77); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lede { color: var(--mute); font-size: 15px; line-height: 1.45; margin: 0 0 26px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+  .tile {
+    position: relative; border-radius: 22px; padding: 16px 14px 14px; text-align: left; cursor: pointer;
+    background: rgba(255,255,255,.045); border: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    display: flex; flex-direction: column; gap: 14px; min-height: 128px;
+    transition: transform .25s var(--ease), background .3s, border-color .3s, box-shadow .35s;
+    animation: tileIn .5s var(--ease) backwards;
+  }
+  @keyframes tileIn { from { opacity: 0; transform: translateY(14px) scale(.97); } }
+  .tile:active { transform: scale(.95); }
+  .tile .badge { filter: grayscale(1) brightness(.75); opacity: .55; transition: filter .35s, opacity .35s, transform .35s var(--ease); }
+  .tile .name { font-weight: 700; font-size: 16px; letter-spacing: -.1px; opacity: .6; transition: opacity .3s; }
+  .tile .meta { font-size: 12px; color: var(--mute); margin-top: 2px; font-weight: 500; }
+  .tile .check {
+    position: absolute; top: 12px; right: 12px; width: 24px; height: 24px; border-radius: 50%;
+    border: 1.5px solid rgba(255,255,255,.28); display: grid; place-items: center;
+    transition: background .25s, border-color .25s, transform .3s var(--ease);
+  }
+  .tile .check svg { width: 13px; height: 13px; opacity: 0; transform: scale(.4); transition: opacity .2s, transform .3s var(--ease); }
+  .tile.on {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--brand) 22%, transparent), rgba(255,255,255,.05) 70%);
+    border-color: color-mix(in srgb, var(--brand) 70%, white 10%);
+    box-shadow: 0 10px 34px -8px color-mix(in srgb, var(--brand) 60%, transparent), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .tile.on .badge { filter: none; opacity: 1; transform: scale(1.04); }
+  .tile.on .name { opacity: 1; }
+  .tile.on .check { background: var(--brand); border-color: transparent; transform: scale(1.05); }
+  .tile.on .check svg { opacity: 1; transform: none; }
+  .tile .new {
+    position: absolute; top: 14px; right: 44px; font-size: 10px; font-weight: 800; letter-spacing: 1px;
+    padding: 3px 7px; border-radius: 6px; background: var(--accent); color: #fff;
+  }
+  .tile.pop { animation: pop .38s var(--ease); }
+  @keyframes pop { 40% { transform: scale(1.05); } }
+
+  .badge {
+    width: 52px; height: 52px; border-radius: 15px; display: grid; place-items: center; flex: none;
+    background: var(--badge-bg, #222); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    overflow: hidden;
+  }
+  .badge svg { width: 58%; height: 58%; fill: var(--badge-fg, #fff); }
+  .badge .mono { font-weight: 900; color: var(--badge-fg, #fff); font-size: 19px; letter-spacing: -.5px; line-height: 1; }
+  .badge .mono.small { font-size: 12px; letter-spacing: 0; font-weight: 800; text-transform: lowercase; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 26px; }
+  .chip { display: flex; align-items: center; gap: 9px; padding: 6px 14px 6px 6px; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid var(--line); font-weight: 600; font-size: 14px; animation: tileIn .5s var(--ease) backwards; }
+  .chip .badge { width: 30px; height: 30px; border-radius: 50%; }
+  .chip .badge .mono { font-size: 11px; }
+  .chip .badge .mono.small { font-size: 8px; }
+
+  .dock {
+    position: absolute; z-index: 2; left: 0; right: 0; bottom: 0;
+    padding: 18px 22px calc(22px + var(--safe-b));
+    background: linear-gradient(to top, var(--bg) 55%, rgba(7,7,10,0));
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .count { font-size: 14px; color: var(--mute); font-weight: 500; font-variant-numeric: tabular-nums; }
+  .count b { color: var(--ink); font-size: 16px; }
+  .cta {
+    width: 100%; max-width: 420px; height: 58px; border-radius: 18px; border: 0; cursor: pointer;
+    font-size: 17px; font-weight: 700; letter-spacing: .2px; color: #fff;
+    background: linear-gradient(135deg, #ff6a3d, #e0245e);
+    box-shadow: 0 12px 30px -8px rgba(224,36,94,.65), inset 0 1px 0 rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: transform .2s var(--ease), opacity .3s, filter .3s;
+  }
+  .cta:active { transform: scale(.97); }
+  .cta:disabled { background: rgba(255,255,255,.08); color: var(--mute); box-shadow: none; cursor: default; }
+  .cta svg { width: 16px; height: 16px; }
+  .link { background: none; border: 0; color: var(--mute); font-size: 14px; font-weight: 600; padding: 6px 10px; cursor: pointer; }
+  .close {
+    position: absolute; z-index: 3; top: calc(14px + var(--safe-t)); right: calc(14px + var(--safe-r));
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: rgba(255,255,255,.06);
+    display: grid; place-items: center; cursor: pointer;
+  }
+  .close svg { width: 16px; height: 16px; }
+
+  /* ---------- Splash ---------- */
+  #splash { position: fixed; inset: 0; z-index: 20; background: var(--bg); display: grid; place-items: center; transition: opacity .5s ease; }
+  #splash.gone { opacity: 0; pointer-events: none; }
+  #splash .logo {
+    width: 84px; height: 84px; border-radius: 24px; display: grid; place-items: center;
+    background: linear-gradient(135deg, #ff6a3d, #e0245e); box-shadow: 0 18px 50px -10px rgba(224,36,94,.7);
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  #splash .logo::before { content: ""; border-left: 28px solid #fff; border-top: 18px solid transparent; border-bottom: 18px solid transparent; margin-left: 7px; }
+  #splash p { position: absolute; bottom: calc(40px + var(--safe-b)); left: 0; right: 0; text-align: center; color: var(--mute); font-size: 13px; letter-spacing: 3px; text-transform: uppercase; font-weight: 700; }
+  @keyframes breathe { 50% { transform: scale(1.06); box-shadow: 0 22px 60px -8px rgba(224,36,94,.9); } }
+
+  @media (prefers-reduced-motion: reduce) { .wall { animation: none; } * { animation-duration: .01s !important; } }
 </style>
 </head>
 <body>
+
 <div id="stage">
   <div id="player"></div>
+  <div id="poster"></div>
+  <div id="shade"></div>
   <div id="touch"></div>
-  <a id="open" href="#" target="_blank" rel="noopener" hidden>Open</a>
+  <div id="pausemark"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></div>
+  <a id="open" href="#" rel="noopener" hidden></a>
+  <div id="progress"></div>
+  <button id="gear" aria-label="Choose services">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
   <div id="toast"></div>
-
-  <div id="start" class="screen">
-    <button id="startBtn" class="big" disabled>Loading…</button>
-    <div class="note">Swipe left for the next trailer, right for the previous one.</div>
-  </div>
-
-  <div id="resume" class="screen dim" hidden>
-    <button id="resumeBtn" class="big">Tap to play</button>
-  </div>
+  <div id="resume" hidden><button class="cta" style="width:auto;padding:0 34px" id="resumeBtn">Tap to play</button></div>
 </div>
+
+<!-- Choose services (first launch, and from the gear) -->
+<section id="services" class="screen" hidden>
+  <div class="wall"></div><div class="veil"></div>
+  <button class="close" id="closeServices" aria-label="Close" hidden><svg viewBox="0 0 24 24" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="content">
+    <div class="brandmark"><i></i>Trailers</div>
+    <h1>Which services <em>do you have?</em></h1>
+    <p class="lede">Tap the ones you subscribe to. You'll only see trailers for films you can actually watch.</p>
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="dock">
+    <div class="count" id="svcCount"></div>
+    <button class="cta" id="svcDone"></button>
+  </div>
+</section>
+
+<!-- Ready screen (later launches) -->
+<section id="ready" class="screen" hidden>
+  <div class="wall"></div><div class="veil"></div>
+  <div class="content">
+    <div class="brandmark"><i></i>Trailers</div>
+    <h1>Ready when <em>you are.</em></h1>
+    <p class="lede" id="readyLede"></p>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div class="dock">
+    <button class="cta" id="readyStart"><svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Start watching</button>
+    <button class="link" id="readyEdit">Change services</button>
+  </div>
+</section>
+
+<div id="splash"><div class="logo"></div><p>Trailers</p></div>
 
 <script>
 // ---------------------------------------------------------------
 // Settings. To use a different Google Sheet, change SHEET_ID.
 // The sheet must be shared as "Anyone with the link can view".
-// The app reads the columns headed Title, Service, Watch link and
-// Trailer (in any order). Rows without a trailer are skipped.
+// Columns are found by their heading, in any order:
+//   Title, Service ("Netflix, Binge"), Trailer (YouTube link or id),
+//   and one "<Service> link" column per service, e.g. "Netflix link".
+// A service named in the Service column shows up as a tile on its own.
 // ---------------------------------------------------------------
 const SHEET_ID = "1wepv9-FIStSKBCU4dtuSvV-jRKKJek-A1SNGp47Ph-s";
 const SHEET_TAB = "Films";
 const SHEET_CSV = "https://docs.google.com/spreadsheets/d/" + SHEET_ID +
   "/gviz/tq?tqx=out:csv&sheet=" + encodeURIComponent(SHEET_TAB);
 
-// Used only when the sheet can't be reached and nothing is cached yet.
-const FALLBACK = [
-  ["Hamnet","Netflix, Binge","https://www.netflix.com/title/83077856","xYcgQMxQwmk"],
-  ["Sentimental Value","Netflix","https://www.netflix.com/title/82116736","8y01MrbrVeI"],
-  ["Rental Family","Disney+","https://www.disneyplus.com/browse/entity-48e47b8c-6acc-4522-b08f-ec3beefb5955","n0pqP6ClcE8"],
-  ["Marty Supreme","Stan","https://play.stan.com.au/programs/6522932","s9gSuKaKcqM"],
-  ["Frankenstein","Netflix","https://www.netflix.com/title/81507921","8aulMPhE12g"],
-  ["Bugonia","Netflix, Binge","https://www.netflix.com/title/81967897","bd_5HcTujfc"],
-  ["Wake Up Dead Man: A Knives Out Mystery","Netflix","https://www.netflix.com/title/81458424","3yNjLdJlWHQ"],
-  ["Zootopia 2","Disney+","https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185","kq_4X_lc2bo"],
-  ["Song Sung Blue","Netflix, Binge","https://www.netflix.com/title/82699474","ZqU7iiHFCzw"],
-  ["Toy Story 5","Disney+","https://www.disneyplus.com/browse/entity-c99203fc-eeff-4531-a35e-1f558bedce4f","c51ND9Hdbw0"],
-  ["Nuremberg","Stan","https://play.stan.com.au/programs/5722701","TwDdiMqaOhc"],
-  ["Avatar: Fire and Ash","Disney+","https://www.disneyplus.com/browse/entity-3135b0cb-a002-438d-a9fd-60d86284c93f","nb_fFj_0rq8"],
-  ["Predator: Badlands","Disney+","https://www.disneyplus.com/browse/entity-da3aa9ca-01ff-4b8f-91e0-d622a01b954d","43R9l7EkJwE"],
-  ["Hoppers","Disney+","https://www.disneyplus.com/browse/entity-38ce207f-bd54-4e94-92b9-5854b5a409fe","hJnAHzo4-KI"],
-  ["The History of Sound","Netflix, Binge","https://www.netflix.com/title/82019022","YfEYUoefwb8"],
-  ["Pillion","Stan","https://play.stan.com.au/programs/7207134","Gl8n5I-IIHU"],
-  ["Send Help","Disney+","https://www.disneyplus.com/browse/entity-d2bb248e-f448-442c-9063-3bf24723f278","R4wiXj9NmEE"],
-  ["Is This Thing On?","Disney+","https://www.disneyplus.com/browse/entity-1e446703-7e1a-4771-a9c1-29522039eb54","x4jx0Xgc_Pc"],
-  ["The Mandalorian and Grogu","Disney+","https://www.disneyplus.com/browse/entity-d830ec57-499e-498c-b6b3-2b85a18a5f51","_pa1KLXuW0Y"],
-  ["Backrooms","Stan","https://play.stan.com.au/programs/8550328","rIH8Nkb2V_c"],
-  ["Wicked: For Good","Netflix, Binge","https://www.netflix.com/title/83077841","C61gKB-6TTw"],
-  ["If I Had Legs I'd Kick You","Stan","https://play.stan.com.au/programs/6308972","ywFDoT7LBbQ"],
-  ["Jay Kelly","Netflix","https://www.netflix.com/title/81551446","qE3sOaJiAr4"],
-  ["Father Mother Sister Brother","Netflix","https://www.netflix.com/title/82064544","wgPEvR702fk"],
-  ["Ready or Not 2: Here I Come","Disney+","https://www.disneyplus.com/browse/entity-30e4c038-d7be-4e17-b19c-77aeed3fbd92","jczr0KCloXk"],
-  ["The Devil Wears Prada 2","Disney+","https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b","Wf3lvCJEIYc"],
-  ["The Moment","Netflix, Binge","https://www.netflix.com/title/82676952","Pxqhi7Sgvu8"],
-  ["Jimpa","Binge","https://binge.com.au/en-AU/movie-detail/jimpa/ArticleId:3evx5mnv4hi61v4pd4dm7e9m/0p2sikufvxb3ln271szcheml6v","_Cq6KHwl2AQ"],
-  ["The SpongeBob Movie: Search for SquarePants","Stan","https://play.stan.com.au/programs/6307922","ShOdVPIFTBI"],
-  ["Five Nights at Freddy's 2","Netflix, Binge","https://www.netflix.com/title/82018798","dSDpoobO6yM"]
-].map(([title, service, watch, id]) => ({ title, service, watch, id }));
+// Values in the Service column that mean "not on a streaming service". Films with only these are never shown.
+const NOT_STREAMING = /^(not streaming.*|buy only|rent.*|in cinemas?|cinemas? only|none|-)$/i;
 
-const CACHE_KEY = "trailers.films.v1";
+// Used only when the sheet can't be reached and nothing is saved yet: [title, services, trailer id, links].
+const FALLBACK = [["Hamnet","Netflix, Binge","xYcgQMxQwmk",{"Netflix":"https://www.netflix.com/title/83077856","Binge":"https://binge.com.au/en-AU/movie-detail/hamnet/ArticleId:czwhffy23c15w2qwcw3qupcyl/76rln5qmzdazr04m2dmxwo54sx"}],["Sentimental Value","Netflix","8y01MrbrVeI",{"Netflix":"https://www.netflix.com/title/82116736"}],["Rental Family","Disney+","n0pqP6ClcE8",{"Disney+":"https://www.disneyplus.com/browse/entity-48e47b8c-6acc-4522-b08f-ec3beefb5955"}],["Marty Supreme","Stan","s9gSuKaKcqM",{"Stan":"https://play.stan.com.au/programs/6522932"}],["Frankenstein","Netflix","8aulMPhE12g",{"Netflix":"https://www.netflix.com/title/81507921"}],["Bugonia","Netflix, Binge","bd_5HcTujfc",{"Netflix":"https://www.netflix.com/title/81967897","Binge":"https://binge.com.au/en-AU/movie-detail/bugonia/ArticleId:e1fzvu07cffgm0x46gbu26lp6/6vf4lnksbbkmvvl26vowb5rvgt"}],["Wake Up Dead Man: A Knives Out Mystery","Netflix","3yNjLdJlWHQ",{"Netflix":"https://www.netflix.com/title/81458424"}],["Zootopia 2","Disney+","kq_4X_lc2bo",{"Disney+":"https://www.disneyplus.com/browse/entity-8f08a8df-8b2f-49e1-9130-1e842b90f185"}],["Song Sung Blue","Netflix, Binge","ZqU7iiHFCzw",{"Netflix":"https://www.netflix.com/title/82699474"}],["Toy Story 5","Disney+","c51ND9Hdbw0",{"Disney+":"https://www.disneyplus.com/browse/entity-c99203fc-eeff-4531-a35e-1f558bedce4f"}],["Nuremberg","Stan","TwDdiMqaOhc",{"Stan":"https://play.stan.com.au/programs/5722701"}],["Avatar: Fire and Ash","Disney+","nb_fFj_0rq8",{"Disney+":"https://www.disneyplus.com/browse/entity-3135b0cb-a002-438d-a9fd-60d86284c93f"}],["Predator: Badlands","Disney+","43R9l7EkJwE",{"Disney+":"https://www.disneyplus.com/browse/entity-da3aa9ca-01ff-4b8f-91e0-d622a01b954d"}],["Hoppers","Disney+","hJnAHzo4-KI",{"Disney+":"https://www.disneyplus.com/browse/entity-38ce207f-bd54-4e94-92b9-5854b5a409fe"}],["The History of Sound","Netflix, Binge","YfEYUoefwb8",{"Netflix":"https://www.netflix.com/title/82019022","Binge":"https://binge.com.au/en-AU/movie-detail/the-history-of-sound/ArticleId:brvy7sf9qdeb5btdnldwpgeus/h0qxbtfdxzzbvgnwa6tt0ycu8e"}],["Pillion","Stan","Gl8n5I-IIHU",{"Stan":"https://play.stan.com.au/programs/7207134"}],["Send Help","Disney+","R4wiXj9NmEE",{"Disney+":"https://www.disneyplus.com/browse/entity-d2bb248e-f448-442c-9063-3bf24723f278"}],["Is This Thing On?","Disney+","x4jx0Xgc_Pc",{"Disney+":"https://www.disneyplus.com/browse/entity-1e446703-7e1a-4771-a9c1-29522039eb54"}],["The Mandalorian and Grogu","Disney+","_pa1KLXuW0Y",{"Disney+":"https://www.disneyplus.com/browse/entity-d830ec57-499e-498c-b6b3-2b85a18a5f51"}],["Backrooms","Stan","rIH8Nkb2V_c",{"Stan":"https://play.stan.com.au/programs/8550328"}],["Wicked: For Good","Netflix, Binge","C61gKB-6TTw",{"Netflix":"https://www.netflix.com/title/83077841"}],["If I Had Legs I'd Kick You","Stan","ywFDoT7LBbQ",{"Stan":"https://play.stan.com.au/programs/6308972"}],["Jay Kelly","Netflix","qE3sOaJiAr4",{"Netflix":"https://www.netflix.com/title/81551446"}],["Father Mother Sister Brother","Netflix","wgPEvR702fk",{"Netflix":"https://www.netflix.com/title/82064544"}],["Ready or Not 2: Here I Come","Disney+","jczr0KCloXk",{"Disney+":"https://www.disneyplus.com/browse/entity-30e4c038-d7be-4e17-b19c-77aeed3fbd92"}],["The Devil Wears Prada 2","Disney+","Wf3lvCJEIYc",{"Disney+":"https://www.disneyplus.com/browse/entity-34bc6b99-813f-4d5d-bbe7-f3099b45879b"}],["The Moment","Netflix, Binge","Pxqhi7Sgvu8",{"Netflix":"https://www.netflix.com/title/82676952","Binge":"https://binge.com.au/en-AU/movie-detail/the-moment/ArticleId:btybcsmbanki51x1pua9vpaiz/3fdqs909r4ije3r7t4rohezcl9"}],["Jimpa","Binge","_Cq6KHwl2AQ",{"Binge":"https://binge.com.au/en-AU/movie-detail/jimpa/ArticleId:3evx5mnv4hi61v4pd4dm7e9m/0p2sikufvxb3ln271szcheml6v"}],["The SpongeBob Movie: Search for SquarePants","Stan","ShOdVPIFTBI",{"Stan":"https://play.stan.com.au/programs/6307922"}],["Five Nights at Freddy's 2","Netflix, Binge","dSDpoobO6yM",{"Netflix":"https://www.netflix.com/title/82018798","Binge":"https://binge.com.au/en-AU/movie-detail/five-nights-at-freddy-s-2/ArticleId:3ad4udrndtdb1wnig08qlgclp/ofyhk8l5bqh8baeuh3x0rrfwhb"}],["The Death of Robin Hood","Stan","tlSDDuWxO_0",{"Stan":"https://play.stan.com.au/programs/7340535"}],["The Dog Stars","Disney+","-xSxaE1ClEE",{"Disney+":"https://www.disneyplus.com/browse/entity-16ad5664-1735-45d6-bbd4-b5bfb333fa57"}],["Michael","Netflix, Binge","mbtgEE6rkxw",{"Netflix":"https://www.netflix.com/title/81948248","Binge":"https://binge.com.au/en-AU/movie-detail/michael-2026/ArticleId:195uirpyt4moa1w99eqop7k3k/flyxpdgqds4wm67eu5g9onybk9"}],["The Super Mario Galaxy Movie","Netflix","FdL2GorGdKc",{"Netflix":"https://www.netflix.com/title/82647444"}],["Ella McCay","Disney+","hJYPGhJDjaU",{"Disney+":"https://www.disneyplus.com/browse/entity-c2322ea3-5d8f-405c-a692-4690b03a64fe"}],["We Bury the Dead","Netflix","iE-W-wEJJqw",{"Netflix":"https://www.netflix.com/title/82052826"}],["Saipan","Binge","xtau1ro7unE",{"Binge":"https://binge.com.au/en-AU/movie-detail/saipan/ArticleId:dl4jethnfh5kfdohu794pu1mx/107ajoh113e6fupo0aai6uv2w0"}],["It's Never Over, Jeff Buckley","Netflix, Binge","DRrcgLRX8Qc",{"Netflix":"https://www.netflix.com/title/82699316","Binge":"https://binge.com.au/en-AU/movie-detail/it-s-never-over-jeff-buckley/ArticleId:2sflii0iu82xtr1ljgof9kisj/xt7b86hw82gs2lyrg78c7zk0rm"}],["Nirvanna the Band the Show the Movie","Netflix","y2K9ccMREOI",{"Netflix":"https://www.netflix.com/title/83030140"}],["Oasis: Don't Look Back in Anger","Disney+","X9sIYLtgc_s",{"Disney+":"https://www.disneyplus.com/browse/entity-09aa241f-b771-4323-a7ac-e2dae4f3782e"}],["Possible Love","Netflix","zd3qXH9qN70",{"Netflix":"https://www.netflix.com/title/82106490"}],["Obsession","HBO Max","WY61cz9Bn4Q",{"HBO Max":"https://www.hbomax.com/au/en/movie/a086708a-2124-42c6-8941-c0f7fd95a353"}],["The Odyssey","Buy only","Mzw2ttJD2qQ",{}],["Project Hail Mary","Prime Video","5VYsnngkS_U",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.414eb1af-ee27-476c-bc46-bedd48595f59"}],["You Can See Everything","Not streaming yet","GGJSRFWALTI",{}],["La bola negra","Not streaming yet","IRHtqjHYPew",{}],["The Invite","Paramount+","OJ19I9q_hOQ",{"Paramount+":"https://www.paramountplus.com/movies/invite/ALVE01M49MSGNJE7Q96ET3EX9085BV"}],["The Drama","HBO Max","6zmKcUa4Xxk",{"HBO Max":"https://www.hbomax.com/au/en/movie/fad09d13-9973-4de6-9387-8698ba6ef4cf"}],["No Other Choice","MUBI","SK_DEabMNVg",{"MUBI":"https://mubi.com/films/no-other-choice"}],["Teenage Sex and Death at Camp Miasma","Not streaming yet","dimCiC_hdoA",{}],["Primetime","Not streaming yet","5fHXyqQOKL8",{}],["28 Years Later: The Bone Temple","Prime Video","rl_DJZCyEH4",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71154e3a-a364-4edd-8f5d-1b9d725e9a61"}],["Wild Horse Nine","Not streaming yet","Haw_sznA5aQ",{}],["I See Buildings Fall Like Lightning","Not streaming yet","sk7NF_LWhLs",{}],["Man on the Run","Prime Video","weyWG_ZbxOQ",{"Prime Video":"https://www.primevideo.com/detail?gti=amzn1.dv.gti.71d33cb5-86bc-44b6-9980-f7cf14a200b7"}],["Pulp: What Do You Do for an Encore?","MUBI","BPIyAvBd6a4",{"MUBI":"https://mubi.com/films/pulp-what-do-you-do-for-an-encore"}]];
+
+const KEYS = { films: "trailers.films.v2", services: "trailers.services.v1", known: "trailers.known.v1" };
+
+// ---------- Service look ----------
+const PATHS = {"Netflix":"m5.398 0 8.348 23.602c2.346.059 4.856.398 4.856.398L10.113 0H5.398zm8.489 0v9.172l4.715 13.33V0h-4.715zM5.398 1.5V24c1.873-.225 2.81-.312 4.715-.398V14.83L5.398 1.5z","HBO Max":"M7.042 16.896H4.414v-3.754H2.708v3.754H.01L0 7.22h2.708v3.6h1.706v-3.6h2.628zm12.043.046C21.795 16.94 24 14.689 24 11.978a4.89 4.89 0 0 0-4.915-4.92c-2.707-.002-4.09 1.991-4.432 2.795.003-1.207-1.187-2.632-2.58-2.634H7.59v9.674l4.181.001c1.686 0 2.886-1.46 2.888-2.713.385.788 1.72 2.762 4.427 2.76zm-7.665-3.936c.387 0 .692.382.692.817 0 .435-.305.817-.692.817h-1.33v-1.634zm.005-3.633c.387 0 .692.382.692.817 0 .436-.305.818-.692.818h-1.33V9.373zm1.77 2.607c.305-.039.813-.387.992-.61-.063.276-.068 1.074.006 1.35-.204-.314-.688-.701-.998-.74zm3.43 0a2.462 2.462 0 1 1 4.924 0 2.462 2.462 0 0 1-4.925 0zm2.462 1.936a1.936 1.936 0 1 0 0-3.872 1.936 1.936 0 0 0 0 3.872Z","Paramount+":"M16.347 21.373c.057-.084.151-.314-.025-.74l-.53-1.428c-.073-.182.084-.293.19-.173 0 0 1.004 1.157 1.264 1.64l.495.822c.425.028 1.6.06 2.732.06a3.26 3.26 0 0 1-.316-.364c-1.93-2.392-3.154-3.724-3.166-3.737-.391-.426-.572-.508-.87-.643a4.82 4.82 0 0 1-.138-.065v.364c0 .047-.057.073-.086.022l-2.846-5.001a1.598 1.598 0 0 0-.508-.587l-.277-.194-1.354 3.123c.212 0 .354.216.27.409l-1.25 2.893h1.147c.443 0 .883.087 1.294.255l.302.125s-.913 1.878-.913 2.867c0 .181.028.362.075.534h2.104l-.096-.595s1.266.294 2.502.413M12 2.437c-6.627 0-12 5.373-12 12 0 2.669.873 5.133 2.346 7.126.503-.218.783-.542.983-.791l2.234-2.858a.467.467 0 0 1 .179-.138l.336-.146 3.674-4.659.534-.417 1.094-1.524a.482.482 0 0 1 .101-.102l.478-.347a.34.34 0 0 1 .398-.004l.578.407c.308.216.557.504.726.84l2.322 4.077c.051.09.09.129.182.174.454.227.732.268 1.33.913.277.304 1.495 1.666 3.203 3.784.236.318.538.588.963.783A11.948 11.948 0 0 0 24 14.437c0-6.627-5.373-12-12-12M3.236 15.1l-.778-.253-.48.662v-.818l-.778-.253.778-.253v-.818l.48.662.778-.253-.48.662Zm-.185 2.676-.252.778-.253-.778h-.818l.661-.481-.253-.777.663.48.66-.48-.252.777.662.481Zm.156-6.195.253.778-.661-.48-.663.48.253-.778-.66-.48h.817l.253-.778.252.777h.818Zm1.314-1.76L4.04 9.16l-.778.253.48-.661-.48-.663.778.254.48-.662v.818l.778.253-.777.252Zm2.045-2.862-.253.777-.252-.777h-.818l.662-.48-.253-.778.661.48.661-.48-.252.777.662.48Zm2.577-1.313-.48.661V5.49l-.779-.254.778-.253v-.817l.48.66.78-.253-.481.663.48.66zm3.265-.75.253.778-.661-.48-.662.48.252-.777-.66-.481h.818L12 3.637l.252.778h.818zm2.93.595v.816l-.481-.661-.777.252.48-.662-.48-.662.777.253.48-.66v.817l.779.252zm5.426 8.285.778.253.48-.662v.818l.778.253-.778.253v.818l-.48-.662-.778.253.48-.662zm-3.077-6.04-.253-.777h-.818l.662-.48-.253-.778.662.48.662-.48-.254.778.662.48h-.818zm1.792 2.086v-.818l-.777-.252.777-.253V7.68l.481.662.777-.254-.48.663.48.66-.777-.252zm1.469 1.278.253-.777.254.777h.816l-.66.481.252.778-.662-.48-.661.48.253-.778-.662-.48zm.506 6.676-.253.778-.253-.778h-.817l.662-.481-.253-.777.66.48.663-.48-.253.777.661.481zm-12.08-.615.76-1.588c.024-.048-.032-.108-.067-.067l-.664.668c-.313.329-.847 1.25-.95 1.421l-.808 1.335a.109.109 0 0 1 .1.162l-.739 1.238c-.18.309.145.523.189.452 1.157-1.868 1.832-1.719 1.832-1.719l.387-.897c.022-.047-.001-.1-.05-.12-.12-.05-.316-.27.01-.885z","MUBI":"M3.357.033A3.357 3.357 0 0 0 0 3.39a3.357 3.357 0 0 0 3.357 3.357A3.357 3.357 0 0 0 6.713 3.39 3.357 3.357 0 0 0 3.357.033Zm8.643 0A3.357 3.357 0 0 0 8.645 3.39 3.357 3.357 0 0 0 12 6.746a3.357 3.357 0 0 0 3.357-3.357A3.357 3.357 0 0 0 12 .033Zm-8.643 8.61A3.357 3.357 0 0 0 0 12a3.357 3.357 0 0 0 3.357 3.355A3.357 3.357 0 0 0 6.713 12a3.357 3.357 0 0 0-3.356-3.357Zm8.643 0A3.357 3.357 0 0 0 8.645 12 3.357 3.357 0 0 0 12 15.355 3.357 3.357 0 0 0 15.357 12 3.357 3.357 0 0 0 12 8.643zm8.643 0A3.357 3.357 0 0 0 17.287 12a3.357 3.357 0 0 0 3.356 3.355A3.357 3.357 0 0 0 24 12a3.357 3.357 0 0 0-3.357-3.357Zm-17.286 8.61A3.357 3.357 0 0 0 0 20.612a3.357 3.357 0 0 0 3.357 3.356 3.357 3.357 0 0 0 3.356-3.356 3.357 3.357 0 0 0-3.356-3.357Zm8.643 0a3.357 3.357 0 0 0-3.355 3.358A3.357 3.357 0 0 0 12 23.967a3.357 3.357 0 0 0 3.357-3.356A3.357 3.357 0 0 0 12 17.254z"};
+const BRANDS = {
+  "netflix":     { color: "#E50914", bg: "#0b0b0b", fg: "#E50914", path: PATHS["Netflix"] },
+  "disney+":     { color: "#1F80E0", bg: "linear-gradient(135deg,#0a1a5c,#1f6fd6 60%,#38c6f4)", mono: "D+" },
+  "stan":        { color: "#0D8BFF", bg: "linear-gradient(135deg,#0a3dbd,#0d8bff)", mono: "S" },
+  "binge":       { color: "#F4146B", bg: "linear-gradient(135deg,#ff2a6d,#8a2bff)", mono: "B" },
+  "hbo max":     { color: "#5B3CFF", bg: "linear-gradient(135deg,#0026e6,#7a2be2)", path: PATHS["HBO Max"] },
+  "prime video": { color: "#1A98FF", bg: "linear-gradient(135deg,#0f2a44,#1a98ff)", mono: "prime", small: true },
+  "paramount+":  { color: "#0064FF", bg: "linear-gradient(135deg,#0033a0,#0064ff)", path: PATHS["Paramount+"] },
+  "mubi":        { color: "#e8e8e8", bg: "#111", path: PATHS["MUBI"] },
+  "apple tv":    { color: "#d0d0d0", bg: "linear-gradient(135deg,#1c1c1e,#3a3a3c)", mono: "tv", small: true },
+  "foxtel now":  { color: "#ff6b00", bg: "linear-gradient(135deg,#ff3c00,#ff8a00)", mono: "F" }
+};
+function brand(name) {
+  const b = BRANDS[name.toLowerCase()];
+  if (b) return b;
+  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) % 360;
+  const words = name.split(/\s+/).filter(Boolean);
+  return { color: `hsl(${h} 80% 60%)`, bg: `linear-gradient(135deg,hsl(${h} 70% 30%),hsl(${(h + 30) % 360} 80% 52%))`,
+           mono: (words.length > 1 ? words[0][0] + words[1][0] : name.slice(0, 2)).toUpperCase() };
+}
+function badgeHTML(name) {
+  const b = brand(name);
+  const inner = b.path
+    ? `<svg viewBox="0 0 24 24"><path d="${b.path}"/></svg>`
+    : `<span class="mono${b.small ? " small" : ""}">${esc(b.mono)}</span>`;
+  return `<span class="badge" style="--badge-bg:${b.bg};--badge-fg:${b.fg || "#fff"}">${inner}</span>`;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
 // ---------- Data ----------
 
@@ -124,9 +350,8 @@ function parseCSV(text) {
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (quoted) {
-      if (c === '"') {
-        if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; }
-      } else { field += c; }
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else { quoted = false; } }
+      else { field += c; }
     } else if (c === '"') { quoted = true; }
     else if (c === ",") { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
@@ -146,19 +371,25 @@ function youtubeId(value) {
   return m ? m[1] : null;
 }
 
+const splitServices = s => String(s || "").split(",").map(x => x.trim()).filter(Boolean);
+
 function filmsFromCSV(text) {
   const rows = parseCSV(text).filter(r => r.some(c => c.trim() !== ""));
   if (rows.length < 2) return [];
-  const head = rows[0].map(h => h.trim().toLowerCase());
-  const col = name => head.indexOf(name);
-  const iTitle = col("title"), iService = col("service"), iWatch = col("watch link"), iTrailer = col("trailer");
+  const head = rows[0].map(h => h.trim());
+  const lower = head.map(h => h.toLowerCase());
+  const iTitle = lower.indexOf("title"), iService = lower.indexOf("service"), iTrailer = lower.indexOf("trailer");
+  const iWatch = lower.indexOf("watch link"); // older single-link layout
   if (iTitle < 0 || iTrailer < 0) throw new Error("The sheet needs Title and Trailer columns.");
-  return rows.slice(1).map(r => ({
-    title: (r[iTitle] || "").trim(),
-    service: iService >= 0 ? (r[iService] || "").trim() : "",
-    watch: iWatch >= 0 ? (r[iWatch] || "").trim() : "",
-    id: youtubeId(r[iTrailer])
-  })).filter(f => f.id);
+  const linkCols = head.map((h, i) => [h, i]).filter(([h]) => / link$/i.test(h) && !/^watch link$/i.test(h))
+                       .map(([h, i]) => [h.replace(/ link$/i, "").trim(), i]);
+  return rows.slice(1).map(r => {
+    const services = splitServices(iService >= 0 ? r[iService] : "");
+    const links = {};
+    for (const [svc, i] of linkCols) { const v = (r[i] || "").trim(); if (v) links[svc] = v; }
+    if (iWatch >= 0 && (r[iWatch] || "").trim() && services[0] && !links[services[0]]) links[services[0]] = r[iWatch].trim();
+    return { title: (r[iTitle] || "").trim(), services, links, id: youtubeId(r[iTrailer]) };
+  }).filter(f => f.id && f.title);
 }
 
 async function loadFilms() {
@@ -169,49 +400,67 @@ async function loadFilms() {
     if (/^\s*</.test(text)) throw new Error("The sheet isn't shared publicly.");
     const films = filmsFromCSV(text);
     if (!films.length) throw new Error("No rows with a trailer link.");
-    try { localStorage.setItem(CACHE_KEY, JSON.stringify(films)); } catch (e) {}
+    store.set(KEYS.films, films);
     return { films, from: "sheet" };
   } catch (err) {
     console.warn("Sheet load failed:", err);
-    try {
-      const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-      if (Array.isArray(cached) && cached.length) return { films: cached, from: "cache" };
-    } catch (e) {}
-    return { films: FALLBACK.slice(), from: "fallback" };
+    const cached = store.get(KEYS.films);
+    if (Array.isArray(cached) && cached.length) return { films: cached, from: "cache" };
+    return { films: FALLBACK.map(([title, s, id, links]) => ({ title, services: splitServices(s), id, links })), from: "fallback" };
   }
 }
+
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
 
 function shuffle(list) {
   const a = list.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
 
-// "Netflix, Binge" -> "Netflix". Falls back to the link's site name.
-function serviceName(film) {
-  const first = (film.service || "").split(",")[0].trim();
-  if (first) return first;
-  try { return new URL(film.watch).hostname.replace(/^(www|play)\./, "").split(".")[0]; } catch (e) { return ""; }
+// Every streaming service named in the sheet, most films first.
+function allServices(films) {
+  const count = new Map();
+  for (const f of films) for (const s of f.services) {
+    if (NOT_STREAMING.test(s)) continue;
+    const key = [...count.keys()].find(k => k.toLowerCase() === s.toLowerCase()) || s;
+    count.set(key, (count.get(key) || 0) + 1);
+  }
+  return [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([name, n]) => ({ name, n }));
+}
+
+const isOn = (svc, on) => on.some(o => o.toLowerCase() === svc.toLowerCase());
+const playable = (films, on) => films.filter(f => f.services.some(s => isOn(s, on)));
+
+// The service the button should open: the first one listed for the film that you have and that has a link.
+function pickService(film, on) {
+  for (const s of film.services) {
+    if (!isOn(s, on)) continue;
+    const key = Object.keys(film.links || {}).find(k => k.toLowerCase() === s.toLowerCase());
+    if (key) return { name: s, url: film.links[key] };
+  }
+  return null;
 }
 
 // ---------- Opening the film in its app ----------
-// A plain web link often stays in the browser, so on phones the button
-// uses a link that goes to the app itself:
-//  - Android: an "intent" link naming the app, which falls back to the web page if the app isn't installed.
-//  - iPhone: Netflix's own nflx:// link; the other services open through their web link in the same tab,
-//    which is how iOS hands a link to an installed app.
+// Android: an "intent" link names the app and falls back to the web page if it isn't installed.
+// iPhone: Netflix has its own nflx:// link; the others open their web link in the same tab, which hands it to the app.
 const ANDROID_APPS = {
   "netflix.com": "com.netflix.mediaclient",
   "disneyplus.com": "com.disney.disneyplus",
   "stan.com.au": "au.com.stan.and",
-  "binge.com.au": "au.com.streamotion.ares"
+  "binge.com.au": "au.com.streamotion.ares",
+  "hbomax.com": "com.wbd.stream",
+  "max.com": "com.wbd.stream",
+  "primevideo.com": "com.amazon.avod.thirdpartyclient",
+  "paramountplus.com": "com.cbs.ca",
+  "mubi.com": "com.mubi"
 };
 const IS_ANDROID = /Android/i.test(navigator.userAgent);
-const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
-  (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 
 function appLink(watch) {
   let url;
@@ -220,12 +469,8 @@ function appLink(watch) {
   if (IS_ANDROID) {
     const key = Object.keys(ANDROID_APPS).find(d => host === d || host.endsWith("." + d));
     if (key) {
-      return {
-        href: "intent://" + url.host + url.pathname + url.search +
-              "#Intent;scheme=https;package=" + ANDROID_APPS[key] +
-              ";S.browser_fallback_url=" + encodeURIComponent(watch) + ";end",
-        newTab: false
-      };
+      return { href: "intent://" + url.host + url.pathname + url.search + "#Intent;scheme=https;package=" + ANDROID_APPS[key] +
+                     ";S.browser_fallback_url=" + encodeURIComponent(watch) + ";end", newTab: false };
     }
     return { href: watch, newTab: false };
   }
@@ -236,58 +481,191 @@ function appLink(watch) {
   return { href: watch, newTab: true };
 }
 
-// ---------- UI ----------
-
+// ---------- State ----------
 const $ = id => document.getElementById(id);
-const openBtn = $("open"), toastEl = $("toast");
-let films = [], index = 0, player = null, playerReady = false, started = false;
-let stallTimer = null, toastTimer = null, failedInARow = 0;
+let allFilms = [], films = [], services = [], selected = [], index = 0, source = "sheet";
+let player = null, playerReady = false, started = false, ytReady = false, dataReady = false;
+let stallTimer = null, toastTimer = null, failedInARow = 0, progressTimer = null, newServices = [];
 
-function toast(msg, ms = 2200) {
-  toastEl.textContent = msg; toastEl.classList.add("show");
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms);
+function toast(msg, ms = 2400) {
+  const t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms);
+}
+const thumb = (id, hi) => `https://i.ytimg.com/vi/${id}/${hi ? "maxresdefault" : "hqdefault"}.jpg`;
+
+// ---------- Cinematic background ----------
+function fillWalls() {
+  const ids = shuffle(allFilms.map(f => f.id));
+  document.querySelectorAll(".wall").forEach(wall => {
+    wall.innerHTML = "";
+    for (let i = 0; i < 28; i++) {
+      const d = document.createElement("div");
+      if (ids.length) d.style.backgroundImage = `url(${thumb(ids[i % ids.length])})`;
+      wall.appendChild(d);
+    }
+  });
 }
 
-function showFilm(i) {
+function showScreen(el) {
+  el.hidden = false; el.classList.remove("leaving"); el.classList.add("entering");
+  setTimeout(() => el.classList.remove("entering"), 520);
+}
+function hideScreen(el) {
+  if (el.hidden) return;
+  el.classList.add("leaving");
+  setTimeout(() => { el.hidden = true; el.classList.remove("leaving"); }, 450);
+}
+
+// ---------- Services screen ----------
+let editing = false;
+
+function renderServices() {
+  const grid = $("grid"); grid.innerHTML = "";
+  services.forEach((s, i) => {
+    const b = brand(s.name);
+    const tile = document.createElement("button");
+    tile.className = "tile" + (isOn(s.name, selected) ? " on" : "");
+    tile.style.setProperty("--brand", b.color);
+    tile.style.animationDelay = (i * 45) + "ms";
+    tile.setAttribute("aria-pressed", isOn(s.name, selected));
+    tile.innerHTML = `${badgeHTML(s.name)}
+      <span class="check"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      ${newServices.includes(s.name) ? '<span class="new">NEW</span>' : ""}
+      <span><div class="name">${esc(s.name)}</div><div class="meta">${s.n} ${s.n === 1 ? "film" : "films"}</div></span>`;
+    tile.addEventListener("click", () => {
+      selected = isOn(s.name, selected) ? selected.filter(x => x.toLowerCase() !== s.name.toLowerCase()) : [...selected, s.name];
+      tile.classList.toggle("on", isOn(s.name, selected));
+      tile.setAttribute("aria-pressed", isOn(s.name, selected));
+      tile.classList.remove("pop"); void tile.offsetWidth; tile.classList.add("pop");
+      if (navigator.vibrate) navigator.vibrate(8);
+      updateCount();
+    });
+    grid.appendChild(tile);
+  });
+  updateCount();
+}
+
+let shownCount = 0, countAnim = null;
+function updateCount() {
+  const n = playable(allFilms, selected).length;
+  const btn = $("svcDone");
+  btn.disabled = n === 0;
+  btn.innerHTML = n === 0 ? "Pick a service to start"
+    : editing ? "Done" : `<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 4.5v15l12.5-7.5z"/></svg>Start watching`;
+  cancelAnimationFrame(countAnim);
+  const from = shownCount, t0 = performance.now();
+  const step = t => {
+    const k = Math.min(1, (t - t0) / 350), v = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3)));
+    shownCount = v;
+    $("svcCount").innerHTML = n === 0 ? "No services selected" : `<b>${v}</b> ${v === 1 ? "trailer" : "trailers"} ready`;
+    if (k < 1) countAnim = requestAnimationFrame(step);
+  };
+  countAnim = requestAnimationFrame(step);
+}
+
+function openServices(fromPlayer) {
+  editing = !!fromPlayer;
+  $("closeServices").hidden = !editing;
+  if (playerReady) player.pauseVideo();
+  renderServices();
+  showScreen($("services"));
+}
+
+function saveSelection() {
+  store.set(KEYS.services, selected);
+  store.set(KEYS.known, services.map(s => s.name));
+  newServices = [];
+}
+
+$("svcDone").addEventListener("click", () => {
+  const before = (store.get(KEYS.services) || []).map(s => s.toLowerCase()).sort().join("|");
+  saveSelection();
+  const changed = before !== selected.map(s => s.toLowerCase()).sort().join("|");
+  hideScreen($("services"));
+  $("ready").hidden = true;
+  if (!started) { startPlayback(); return; }
+  if (changed) { buildPlaylist(); showFilm(0, 0); }
+  else if (playerReady) { player.playVideo(); }
+});
+
+$("closeServices").addEventListener("click", () => {
+  selected = store.get(KEYS.services) || [];
+  hideScreen($("services"));
+  if (playerReady) player.playVideo();
+});
+
+// ---------- Ready screen ----------
+function renderReady() {
+  const on = services.filter(s => isOn(s.name, selected));
+  const n = playable(allFilms, selected).length;
+  $("readyLede").textContent = `${n} ${n === 1 ? "trailer" : "trailers"} from your ${on.length === 1 ? "service" : on.length + " services"}, shuffled.`;
+  $("chips").innerHTML = on.map((s, i) => `<span class="chip" style="animation-delay:${i * 50}ms">${badgeHTML(s.name)}${esc(s.name)}</span>`).join("");
+  $("readyStart").disabled = n === 0;
+}
+$("readyStart").addEventListener("click", () => { hideScreen($("ready")); startPlayback(); });
+$("readyEdit").addEventListener("click", () => { $("ready").hidden = true; openServices(false); });
+
+// ---------- Playback ----------
+function buildPlaylist() { films = shuffle(playable(allFilms, selected)); index = 0; }
+
+function setButton(film) {
+  const btn = $("open");
+  const pick = pickService(film, selected);
+  if (!pick) { btn.hidden = true; document.documentElement.style.removeProperty("--brand"); return; }
+  const b = brand(pick.name), link = appLink(pick.url);
+  btn.href = link.href;
+  if (link.newTab) btn.target = "_blank"; else btn.removeAttribute("target");
+  btn.style.setProperty("--brand", b.color);
+  $("progress").style.setProperty("--brand", b.color);
+  btn.innerHTML = `${badgeHTML(pick.name)}<span><small>Watch now</small>Open in ${esc(pick.name)}</span>`;
+  btn.hidden = false;
+  btn.style.animation = "none"; void btn.offsetWidth; btn.style.animation = "";
+}
+
+function showFilm(i, dir) {
   if (!films.length) return;
   index = (i + films.length) % films.length;
   const film = films[index];
-  const name = serviceName(film);
-  if (film.watch) {
-    const link = appLink(film.watch);
-    openBtn.href = link.href;
-    if (link.newTab) { openBtn.target = "_blank"; } else { openBtn.removeAttribute("target"); }
-    openBtn.textContent = name ? "Open in " + name : "Open";
-    openBtn.hidden = false;
-  } else {
-    openBtn.hidden = true;
-  }
-  if (playerReady) {
-    player.loadVideoById(film.id);
-    player.unMute();
-    watchForStall();
-  }
+  setButton(film);
+  // Cover the frame with the film's still while the trailer loads.
+  const p = $("poster");
+  p.style.backgroundImage = `url(${thumb(film.id, true)}), url(${thumb(film.id)})`;
+  p.classList.remove("slide-l", "slide-r", "show"); void p.offsetWidth;
+  p.classList.add("show");
+  if (dir > 0) p.classList.add("slide-l"); else if (dir < 0) p.classList.add("slide-r");
+  $("progress").style.transform = "scaleX(0)";
+  if (playerReady) { player.loadVideoById(film.id); player.unMute(); watchForStall(); }
+  // Warm the browser cache with the next film's still.
+  const nx = films[(index + 1) % films.length]; if (nx) new Image().src = thumb(nx.id, true);
 }
+const next = () => showFilm(index + 1, 1);
+const prev = () => showFilm(index - 1, -1);
 
-const next = () => showFilm(index + 1);
-const prev = () => showFilm(index - 1);
+function revealVideo() { setTimeout(() => $("poster").classList.remove("show", "slide-l", "slide-r"), 350); }
 
-// If a trailer hasn't started a few seconds after loading (an iPhone can
-// refuse to start a video by itself), ask for a tap, which always works.
+// If a trailer hasn't started a few seconds after loading (an iPhone can refuse), ask for a tap, which always works.
 function watchForStall() {
   clearTimeout(stallTimer);
   stallTimer = setTimeout(() => {
     const s = player.getPlayerState ? player.getPlayerState() : -1;
-    if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING) $("resume").hidden = false;
+    if (s !== YT.PlayerState.PLAYING && s !== YT.PlayerState.BUFFERING && $("services").hidden) $("resume").hidden = false;
   }, 3500);
+}
+
+function tickProgress() {
+  clearInterval(progressTimer);
+  progressTimer = setInterval(() => {
+    if (!playerReady || !player.getDuration) return;
+    const d = player.getDuration(), t = player.getCurrentTime();
+    if (d > 0) $("progress").style.transform = `scaleX(${Math.min(1, t / d)})`;
+  }, 250);
 }
 
 function onStateChange(e) {
   if (e.data === YT.PlayerState.PLAYING) {
-    clearTimeout(stallTimer);
-    $("resume").hidden = true;
-    failedInARow = 0;
+    clearTimeout(stallTimer); $("resume").hidden = true; failedInARow = 0;
     if (player.isMuted && player.isMuted()) player.unMute();
+    revealVideo();
   } else if (e.data === YT.PlayerState.ENDED) {
     next();
   }
@@ -304,32 +682,39 @@ function onPlayerError(e) {
 
 function createPlayer() {
   player = new YT.Player("player", {
-    width: "100%", height: "100%",
-    videoId: films[index].id,
-    playerVars: {
-      autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0,
-      iv_load_policy: 3, modestbranding: 1, disablekb: 1, origin: location.origin
-    },
+    width: "100%", height: "100%", videoId: films[index].id,
+    playerVars: { autoplay: 1, playsinline: 1, controls: 0, rel: 0, fs: 0, iv_load_policy: 3, modestbranding: 1, disablekb: 1, origin: location.origin },
     events: {
-      onReady: () => {
-        playerReady = true;
-        player.unMute(); player.setVolume(100); player.playVideo();
-        watchForStall();
-      },
-      onStateChange,
-      onError: onPlayerError
+      onReady: () => { playerReady = true; player.unMute(); player.setVolume(100); player.playVideo(); watchForStall(); tickProgress(); },
+      onStateChange, onError: onPlayerError
     }
   });
 }
 
-function togglePlay() {
-  if (!playerReady) return;
-  const s = player.getPlayerState();
-  if (s === YT.PlayerState.PLAYING || s === YT.PlayerState.BUFFERING) { player.pauseVideo(); toast("Paused", 1000); }
-  else { player.unMute(); player.playVideo(); }
+function startPlayback() {
+  if (!ytReady) { toast("Still loading YouTube…"); setTimeout(startPlayback, 500); return; }
+  started = true;
+  buildPlaylist();
+  showFilm(0, 0);
+  createPlayer(); // created inside the tap so it may play with sound
+  if (source === "cache") toast("Couldn't reach the sheet, showing the last saved list.", 3500);
+  if (source === "fallback") toast("Couldn't reach the sheet, showing the built-in list.", 3500);
 }
 
-// Swipes: horizontal movement of 50px or more, mostly sideways. A short still touch is a tap.
+function togglePlay() {
+  if (!playerReady) return;
+  const s = player.getPlayerState(), m = $("pausemark");
+  if (s === YT.PlayerState.PLAYING || s === YT.PlayerState.BUFFERING) {
+    player.pauseVideo();
+    m.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  } else {
+    player.unMute(); player.playVideo();
+    m.innerHTML = '<svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>';
+  }
+  m.classList.add("show"); clearTimeout(m._t); m._t = setTimeout(() => m.classList.remove("show"), 650);
+}
+
+// Swipes: 50px or more, mostly sideways. A short still touch is a tap.
 (function setupGestures() {
   const area = $("touch");
   let x0 = 0, y0 = 0, t0 = 0, tracking = false;
@@ -342,52 +727,41 @@ function togglePlay() {
   });
   area.addEventListener("pointercancel", () => { tracking = false; });
   document.addEventListener("keydown", e => {
-    if (!started) return;
+    if (!started || !$("services").hidden) return;
     if (e.key === "ArrowRight") next();
     else if (e.key === "ArrowLeft") prev();
     else if (e.key === " ") { e.preventDefault(); togglePlay(); }
   });
 })();
 
-// Pause the trailer when leaving for the streaming app.
-openBtn.addEventListener("click", () => { if (playerReady) player.pauseVideo(); });
-
+$("open").addEventListener("click", () => { if (playerReady) player.pauseVideo(); });
+$("gear").addEventListener("click", () => openServices(true));
 $("resumeBtn").addEventListener("click", () => {
   $("resume").hidden = true;
   if (playerReady) { player.unMute(); player.playVideo(); watchForStall(); }
 });
 
-// ---------- Start ----------
-
-let ytReady = false, dataReady = false, source = "sheet";
-window.onYouTubeIframeAPIReady = () => { ytReady = true; enableStart(); };
-
-function enableStart() {
-  if (!ytReady || !dataReady) return;
-  const btn = $("startBtn");
-  btn.disabled = false;
-  btn.textContent = "Start";
-}
-
-$("startBtn").addEventListener("click", () => {
-  started = true;
-  $("start").hidden = true;
-  showFilm(0);           // sets the button for the first film
-  createPlayer();        // created inside the tap so it may play with sound
-  if (source === "cache") toast("Couldn't reach the sheet, showing the last saved list.", 3500);
-  if (source === "fallback") toast("Couldn't reach the sheet, showing the built-in list.", 3500);
-});
+// ---------- Start-up ----------
+window.onYouTubeIframeAPIReady = () => { ytReady = true; };
 
 loadFilms().then(result => {
-  films = shuffle(result.films);
-  source = result.from;
-  dataReady = true;
-  enableStart();
+  allFilms = result.films; source = result.from; dataReady = true;
+  services = allServices(allFilms);
+  const saved = store.get(KEYS.services);
+  const known = store.get(KEYS.known) || [];
+  selected = (saved || []).filter(s => services.some(x => x.name.toLowerCase() === s.toLowerCase()));
+  fillWalls();
+  setTimeout(() => $("splash").classList.add("gone"), 350);
+  if (!saved) { newServices = []; openServices(false); return; }
+  newServices = services.map(s => s.name).filter(n => !known.some(k => k.toLowerCase() === n.toLowerCase()));
+  if (!playable(allFilms, selected).length) { openServices(false); return; }
+  renderReady(); showScreen($("ready"));
+  if (newServices.length) toast(`New in the sheet: ${newServices.join(", ")}. Tap "Change services" to add.`, 4500);
 });
 
 const tag = document.createElement("script");
 tag.src = "https://www.youtube.com/iframe_api";
-tag.onerror = () => { $("startBtn").textContent = "Can't reach YouTube"; };
+tag.onerror = () => toast("Can't reach YouTube right now.", 5000);
 document.head.appendChild(tag);
 </script>
 </body>
